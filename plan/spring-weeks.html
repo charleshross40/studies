@@ -1,0 +1,839 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Spring 2027 Schedules v3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Dark-only page, same family as the week pages: five mini-weeks to pick from, then the picked one as a full Mon–Sun week, then the side-by-side table.
+   Every week is filled by one set of rules in the script (wake, drives, work windows, sleep), so the five read the same way and every count agrees with its grid. */
+:root{
+  --bg:#0f1419; --panel:#161d25; --fg:#e8edf2; --muted:#9fb0bf; --line:#3a4854; --grid:#26303a; --hourline:#2f3b47;
+  --math:#2b5f82; --engl:#2f6b3f; --sci:#8a521c; --study:#6a5d1c; --lunch:#5b3f8a; --japn:#1e7a7a; --wake:#2f5f66; --blocktext:#ffffff;
+  --sleep:#2a3566; --drive:#4a5563; --work:#7a2f4f; --cell:#1b2229; --accent:#7fd0dd;
+  --good:#2f8f5b; --warn:#d8a81f; --bad:#c9463d;
+  --display:"Archivo",system-ui,sans-serif; --body:"Source Sans 3",system-ui,sans-serif;
+  --hour:68px;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:1.9rem;font-weight:800}
+h2{font-size:1.15rem;font-weight:700}
+h3{font-size:1.05rem}
+p{margin:0}
+.sub{color:var(--muted);font-size:.95rem;text-wrap:pretty}
+.eyebrow{font-family:var(--display);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.88rem;align-items:center}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px}
+.key i.h{background:repeating-linear-gradient(135deg,var(--work) 0 3px,transparent 3px 6px);border:1px solid var(--work)}
+.key i.s{border:1.5px dashed #e8d98a;background:var(--study)}
+/* minis */
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:620px){.minis{grid-template-columns:repeat(2,1fr)}}
+.mini{outline:none;background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:8px;display:grid;gap:6px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;align-content:start}
+.mini[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.mini:focus-visible .t,.pick button:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.mini .t{font-family:var(--display);font-weight:700;font-size:.85rem}
+.mini .m{font-size:.78rem;color:var(--muted)}
+.mini .m b{color:var(--fg);font-family:var(--display)}
+.mini .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;height:140px}
+.mini .c{position:relative;background:var(--cell);border-radius:2px;overflow:hidden}
+.mini .b{position:absolute;left:0;right:0}
+.mini .b.h{background:repeating-linear-gradient(135deg,var(--work) 0 2px,transparent 2px 4px)}
+.mini .b.L{right:50%} .mini .b.R{left:50%}
+/* picker */
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{outline:none;font-family:var(--display);font-weight:700;font-size:.85rem;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg);cursor:pointer}
+.pick button[aria-pressed="true"]{background:var(--accent);color:#07222a;border-color:var(--accent)}
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.fact{background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.fact b{font-family:var(--display);font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.fact span{font-size:.8rem;color:var(--muted)}
+/* week */
+.board{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.board .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px}
+.board .top h3{white-space:nowrap}
+.ctl{display:flex;align-items:center;gap:10px}
+.zoom{width:110px;accent-color:var(--accent);outline:none;margin:0}
+.heatbtn{outline:none;font-family:var(--display);font-weight:700;font-size:.8rem;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);cursor:pointer;white-space:nowrap}
+.heatbtn[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.heatbtn:focus-visible{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.hkey{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.8rem;color:var(--muted);align-items:center}
+.hkey span{display:inline-flex;align-items:center;gap:5px}
+.hkey i{display:inline-block;width:16px;height:12px;border-radius:2px}
+.heat{position:absolute;left:0;right:0}
+.hplan{position:absolute;left:4px;right:4px;box-sizing:border-box;background:rgba(214,58,48,.8);border-radius:5px;padding:3px 5px;font-size:.7rem;line-height:1.2;color:#fff;box-shadow:0 0 12px rgba(255,70,50,.45)}
+.hplan b{font-family:var(--display);font-weight:700;display:block;font-size:.74rem}
+.hplan small{display:block;color:rgba(255,255,255,.88)}
+.board > header{padding:12px 14px;border-bottom:1.5px solid var(--line);display:grid;gap:8px}
+.scroll{overflow-x:auto}
+.week{display:grid;grid-template-columns:3rem repeat(7,minmax(112px,1fr));padding:10px 8px 14px;gap:0 4px;min-width:860px}
+.dayhead{font-family:var(--display);font-size:.8rem;font-weight:700;text-align:center;padding-bottom:6px;color:var(--muted)}
+.dayhead small{display:block;font-weight:400;font-size:.68rem}
+.axis{position:relative;font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.axis span{position:absolute;right:18px;transform:translateY(-50%)}
+.axis::before{content:"";position:absolute;top:0;bottom:0;right:10px;width:1px;background:var(--grid)}
+.axis .tick{position:absolute;right:11px;width:6px;height:1px;background:var(--hourline)}
+.tstrip{position:absolute;top:0;right:0;width:6px;height:100%}
+.tstrip i{position:absolute;left:0;width:6px;display:block}
+.tg{background:var(--good)} .ty{background:var(--warn)} .tr{background:var(--bad)}
+.col{position:relative;border-left:1px solid var(--grid);background:
+  repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hour) - 1px), var(--hourline) calc(var(--hour) - 1px), var(--hourline) var(--hour))}
+.col:last-child{border-right:1px solid var(--grid)}
+.blk{position:absolute;box-sizing:border-box;left:3px;right:3px;border-radius:5px;padding:3px 5px;font-size:.7rem;line-height:1.2;overflow:hidden;background:var(--math);color:var(--blocktext);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.blk b{font-family:var(--display);font-weight:700;display:block;font-size:.74rem}
+.blk small{display:block;color:rgba(255,255,255,.82)}
+.blk.engl{background:var(--engl)} .blk.sci{background:var(--sci)}
+.blk.study{background:var(--study);border:1.5px dashed #e8d98a}
+.blk.wake{background:var(--wake)}
+.blk.lunch{background:var(--lunch)}
+.blk.japn{background:var(--japn);border:1.5px solid #9fe0e0}
+.jpbtn[aria-pressed="true"]{background:var(--japn)!important;border-color:var(--japn)!important;color:#fff}
+.blk.sleep{background:var(--sleep)}
+.blk.drive{background:var(--drive);font-size:.64rem;padding:2px 5px}
+.blk.work{background:repeating-linear-gradient(135deg,var(--work) 0 4px,#5a2239 4px 8px)}
+.blk.half-L{right:calc(50% + 1px)} .blk.half-R{left:calc(50% + 1px);border:1.5px dashed rgba(255,255,255,.55)}
+.blk.short{padding:0 5px;line-height:1;display:flex;align-items:center}
+.blk.opt{opacity:.4}
+.blk.short b{font-size:.6rem}
+.strip{margin:10px 8px 0;padding:8px 10px;border-radius:5px;background:var(--engl);color:#fff;font-size:.8rem;line-height:1.25}
+.strip b{font-family:var(--display);display:block;font-size:.8rem}
+.notes{display:grid;gap:8px;padding:12px 14px;border-top:1px solid var(--grid);font-size:.92rem}
+.traffic{display:grid;gap:10px;padding:12px 14px;border-top:1px solid var(--grid)}
+.tbar{position:relative;height:26px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.tbar i{position:absolute;top:0;height:100%;display:block}
+.tax{position:relative;height:16px;font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tax span{position:absolute;transform:translateX(-50%)}
+.tmarks{position:relative;height:66px}
+.tmarks span{position:absolute;transform:translateX(-50%);font-size:.7rem;text-align:center;line-height:1.15;color:var(--fg);white-space:nowrap}
+.tmarks span::before{content:"";display:block;width:2px;height:10px;background:var(--accent);margin:0 auto 2px}
+.tmarks span:nth-child(even){top:30px}
+.tmarks span:nth-child(even)::before{height:40px;margin-top:-30px}
+.tkey{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem}
+.tkey span{display:inline-flex;align-items:center;gap:6px}
+.tkey i{display:inline-block;width:14px;height:14px;border-radius:3px}
+.notes ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.fact.free{border-color:var(--good);background:rgba(47,143,91,.16)} .fact.free span{color:#7fd39e}
+.freehead{font-family:var(--display);font-size:.72rem;font-weight:700;color:#7fd39e;margin-top:8px;padding-right:6px;display:flex;align-items:center;justify-content:flex-end}
+.freecell{margin-top:8px;border:1.5px solid var(--good);background:rgba(47,143,91,.16);border-radius:6px;padding:5px 6px;text-align:center;align-content:center;font-size:.72rem;color:var(--muted);display:grid;gap:2px}
+.freecell b{font-family:var(--display);font-size:.9rem;color:var(--fg)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 9px;border-top:1px solid var(--grid);vertical-align:top}
+th{font-family:var(--display);font-size:.8rem;border-top:0;color:var(--muted)}
+td:first-child{font-family:var(--display);font-weight:700;font-size:.82rem;white-space:nowrap}
+td.ok{color:#7fd39e} td.no{color:#e88a83} td.mid{color:#ecd27a}
+th.on{color:var(--accent)}
+.sources{font-size:.86rem;color:var(--muted)}
+.sources ul{margin:0;padding-left:1.1rem;display:grid;gap:6px}
+@media (prefers-reduced-motion:no-preference){.pick button,.mini{transition:border-color .15s,background .15s}}
+
+/* teacher card: a bottom sheet over the page; the course on top, then the teacher in depth */
+:root{ --tcbg:rgba(5,9,13,.72); --tcsheet:#121920; --tcrule:#2a3641; --tclike:#7fd39e; --tcwarn:#ecd27a; --tcbar:#2b3540 }
+.tc{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:var(--tcbg)}
+.tc[hidden]{display:none!important}
+.tc-box{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--tcsheet);border:1.5px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;box-sizing:border-box}
+@media (min-width:640px){.tc{align-items:center}.tc-box{border-radius:16px;border-bottom:1.5px solid var(--line)}}
+.tc-head{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start}
+.tc-course{font-family:var(--display);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tc-name{font-family:var(--display);font-size:1.45rem;font-weight:800;line-height:1.1;margin:0;grid-column:1}
+.tc-where{color:var(--muted);font-size:.9rem;grid-column:1}
+.tc-x{grid-row:1/span 2;grid-column:2;outline:none;border:1.5px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;font:700 .8rem var(--display);padding:6px 12px;cursor:pointer}
+.tc-x:focus-visible{border-color:var(--accent)}
+.tc-pick{justify-self:start;font:700 .75rem var(--display);padding:4px 10px;border-radius:999px;background:var(--accent);color:#07222a}
+.tc-pick.second{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.tc-why{font-size:1rem;line-height:1.45;text-wrap:pretty;margin:0}
+.tc-stats{display:grid;gap:10px}
+.tc-stat{display:grid;grid-template-columns:7.5rem 1fr 3rem;gap:10px;align-items:center;font-size:.85rem}
+.tc-stat .k{color:var(--muted)} .tc-stat .k small{display:block;font-size:.72rem}
+.tc-stat .v{font-family:var(--display);font-weight:800;font-size:1.05rem;text-align:right;font-variant-numeric:tabular-nums}
+.tc-bar{position:relative;height:10px;border-radius:5px;background:var(--tcbar);overflow:hidden}
+.tc-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.tc-bar.diff i{background:var(--warn)}
+.tc-scale{display:grid;grid-template-columns:7.5rem 1fr 3rem;gap:10px;font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tc-scale span{display:flex;justify-content:space-between}
+.tc h4{font-family:var(--display);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.tc-fmt{display:grid;grid-template-columns:6.5rem 1fr;gap:6px 12px;margin:0;font-size:.92rem}
+.tc-fmt dt{color:var(--muted)} .tc-fmt dd{margin:0;min-width:0}
+.tc-said{display:grid;gap:14px}
+@media (min-width:520px){.tc-said{grid-template-columns:1fr 1fr}}
+.tc-said ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tc-said li{display:grid;gap:2px;padding-left:12px;border-left:3px solid var(--tclike);font-size:.9rem}
+.tc-said .warns li{border-left-color:var(--tcwarn)}
+.tc-said li b{font-weight:600}
+.tc-said li q{color:var(--muted);font-style:italic}
+.tc-said li .n{font:700 .7rem var(--display);color:var(--muted)}
+.tc-crs{border-top:1px solid var(--tcrule);padding-top:12px;display:grid;gap:6px;font-size:.9rem}
+.tc-crs p{margin:0}
+.tc-basis{margin:0;font-size:.85rem;color:var(--fg);padding:8px 10px;border:1.5px dashed var(--line);border-radius:8px}
+.tc-basis b{font-family:var(--display);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);margin-right:6px}
+.tc-src{font-size:.75rem;color:var(--muted);margin:0}
+[data-prof]{cursor:pointer}
+tr[data-prof]:hover td,tr[data-prof]:focus-visible td{background:rgba(127,208,221,.08)}
+tr[data-prof] td:nth-child(2){text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.blk[data-prof]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+body.tc-lock{overflow:hidden}
+</style>
+
+<div class="wrap">
+  <div>
+    <p class="eyebrow">San Diego Mesa College · Spring 2027 · BioEngineering Raiding Party</p>
+    <h1>Spring 2027 Schedules v3</h1>
+    <p class="sub">The 13-unit cart, MATH 141X pair, CHEM 152 + 152L and ENGL C1001, on seven combinations of the real Spring 2027 sections, plus 1b and 7b, posted Oct 19. Up at 8:30 every weekday; every class starts at 11:10 or later, so all seven use Squillaro’s Mon/Wed 141X pair and Güido for English. Tap a week to open it. Registration opens Nov 2.</p>
+  </div>
+
+  <div class="key">
+    <span><i style="background:var(--sleep)"></i>sleep, 8 h</span>
+    <span><i style="background:var(--wake)"></i>wake up</span>
+    <span><i style="background:var(--drive)"></i>drive</span>
+    <span><i style="background:var(--math)"></i>math</span>
+    <span><i style="background:var(--sci)"></i>chemistry</span>
+    <span><i style="background:var(--engl)"></i>English</span>
+    <span><i class="s"></i>study, LRC</span>
+    <span><i style="background:var(--lunch)"></i>lunch / ENGL notes</span>
+    <span><i style="background:var(--japn)"></i>Japanese (toggle)</span>
+    <span><i class="h"></i>work window, 5 h somewhere inside</span>
+    <span><i style="background:linear-gradient(to bottom,#2f8f5b 0 33%,#d8a81f 33% 66%,#c9463d 66%)"></i>freeway traffic beside the clock</span>
+  </div>
+
+  <section style="display:grid;gap:12px">
+    <h2>The seven weeks</h2>
+    <div class="minis" id="minis" aria-label="Pick a schedule"></div>
+  </section>
+
+  <section style="display:grid;gap:12px">
+    <div class="pick" id="pick"></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section style="display:grid;gap:10px">
+    <h2>Side by side</h2>
+    <div class="tbl"><table id="cmp"></table></div>
+  </section>
+
+  <section style="display:grid;gap:10px">
+    <h2>The professors</h2>
+    <p class="sub">RateMyProfessors, San Diego Mesa College: rating out of 5 · number of ratings · would take again · difficulty out of 5.</p>
+    <div class="tbl"><table>
+      <tr><th>Section</th><th>Professor</th><th>Rating</th><th>Ratings</th><th>Again</th><th>Difficulty</th><th>Weeks</th></tr>
+      <tr data-prof="Squillaro" data-course="MATH 141"><td>141X pair, MW 11:10 + Fri 11:10</td><td>Diane Squillaro</td><td>4.2</td><td>98</td><td>77%</td><td>3.0</td><td>all seven</td></tr>
+      <tr data-prof="Chadegani" data-course="CHEM 152L"><td>CHEM 152L, Mon 2:20</td><td>Fatemeh Chadegani</td><td>4.0</td><td>76</td><td>74%</td><td>2.9</td><td>1, 5, 6</td></tr>
+      <tr data-prof="Moore" data-course="CHEM 152"><td>CHEM 152, TuTh 11:10</td><td>Danica Moore</td><td>4.5</td><td>44</td><td>83%</td><td>2.8</td><td>1, 4 · her 3 CHEM 152 reviews average 1.7</td></tr>
+      <tr data-prof="Saidane" data-course="CHEM 152"><td>CHEM 152, MW 2:20</td><td>Saloua Saidane</td><td>3.4</td><td>162</td><td>54%</td><td>3.6</td><td>2, 7, 7b</td></tr>
+      <tr><td>CHEM 152, TuTh 2:20</td><td>not listed yet</td><td>—</td><td>—</td><td>—</td><td>—</td><td>6</td></tr>
+      <tr data-prof="Lee" data-course="CHEM 152L"><td>CHEM 152L, Wed 2:20</td><td>Hua-Kuang Lee</td><td>—</td><td>—</td><td>—</td><td>—</td><td>4 · no Mesa listing</td></tr>
+      <tr data-prof="Fremland" data-course="CHEM 152L"><td>CHEM 152L, Thu 11:10</td><td>Robert Fremland</td><td>4.8</td><td>204</td><td>96%</td><td>2.3</td><td>7, 7b</td></tr>
+      <tr data-prof="Huang" data-course="CHEM 152L"><td>CHEM 152L, Tue 11:10</td><td>Wei-Hao Huang</td><td>3.7</td><td>15</td><td>67%</td><td>2.7</td><td>2</td></tr>
+      <tr data-prof="Parker" data-course="CHEM 152"><td>CHEM 152 TuTh 12:45 · CHEM 152L Tue 2:20</td><td>Lance Parker</td><td>3.5</td><td>48</td><td>62%</td><td>3.7</td><td>3, 5</td></tr>
+      <tr data-prof="Güido" data-course="ENGL C1001"><td>ENGL C1001, TuTh 3:55 or 5:30, D-106</td><td>Gibrán Güido</td><td>3.4</td><td>7</td><td>71%</td><td>2.3</td><td>1, 2, 4–7 (3:55) · 3 (5:30)</td></tr>
+      <tr data-prof="Alfonsi" data-course="ENGL C1001"><td>ENGL C1001 honors, TuTh 9:35, D-107</td><td>Marie Alfonsi</td><td>4.8</td><td>31</td><td>94%</td><td>2.7</td><td>Alfonsi toggle, all seven (Tue/Thu wake 7:30)</td></tr>
+    </table></div>
+  </section>
+
+  <section class="sources">
+    <h2>Sources</h2>
+    <ul>
+      <li>San Diego Community College District class search, Spring 2027 (term 2273), San Diego Mesa College sections of MATH 141, MATH 15B, CHEM 152, CHEM 152L, ENGL C1001 and JAPN 101: days, times, rooms, instructors, class numbers. Read Oct 19, 2026, the day the schedule posted.</li>
+      <li>RateMyProfessors, San Diego Mesa College profiles, read Oct 8–11, 2026.</li>
+      <li>Freeway travel times: SANDAG State of the Commute 2019 and 2021 (Caltrans PeMS); peak windows from sddriverlife.com and the SANDAG 2025 Regional Plan glossary. The drive: 35 minutes clear, about 60 in afternoon traffic. Morning drives are budgeted at 60 minutes.</li>
+      <li>SDCCD 2026–27 enrollment timeline: Spring 2027 classes Feb 1 – May 29, 2027; registration opens Nov 2, 2026.</li>
+    </ul>
+  </section>
+</div>
+
+<div class="tc" id="tc" hidden><div class="tc-box" id="tcbox" role="dialog" aria-modal="true" aria-labelledby="tcname"></div></div>
+<script>
+// ---- teacher cards: data (RateMyProfessors, read Oct 8–11, 2026) ----
+var COURSE={
+  'MATH 141':{code:'MATH 141',title:'Precalculus',units:5,desc:'Functions and their graphs, polynomials, exponentials and logarithms, trigonometry, systems, sequences: the algebra and trig floor under calculus.',counts:'The way into MATH 150; taken as MATH 141X, paired with MATH 15B',needs:'Placement; Milestone M30 or M40 students take the 141X pair'},
+  'MATH 15B':{code:'MATH 15B',title:'Algebra and Geometry Refresher',units:1,desc:'The support half of the 141X pair, pass / no pass: homework questions, board work and the weekly quiz.',needs:'Taken with MATH 141'},
+  'CHEM 152':{code:'CHEM 152',title:'Introduction to General Chemistry',units:3,desc:'Atoms, nomenclature, periodicity, equations, stoichiometry, solutions and gases, with the emphasis on problem solving and chemical calculations. About 6–7 hours a week outside class.',counts:'With CHEM 152L, equal to CHEM 151; the way into CHEM 200',needs:'MATH 096 or Milestone M50; CHEM 152L alongside'},
+  'CHEM 152L':{code:'CHEM 152L',title:'Introduction to General Chemistry Lab',units:1,desc:'The lab half of CHEM 152: one three-hour lab a week.',needs:'CHEM 152 alongside'},
+  'ENGL C1001':{code:'ENGL C1001',title:'Critical Thinking and Writing',units:3,desc:'Argument, reading and writing at the second-semester level.',counts:'Cal-GETC Area 1B · SDSU Golden Four critical thinking',needs:'ENGL C1000 with a C or better'}
+};
+var PROF={
+  'Squillaro':{name:'Diane Squillaro',course:'MATH 141',basis:'None of her 98 reviews are tagged MATH 141. Everything here comes from her MATH 116 and 104 classes, the algebra and trig just before 141. How she explains, tests and grades carries over.',pick:{label:'First pick'},
+    why:'Explains step by step and won’t move on until the room has it. She teaches one of the two Spring 2027 141X pairs, Mon/Wed 11:10 with 15B on Friday.',
+    overall:4.2,ratings:98,difficulty:3.0,course1:{label:'Algebra and trig',n:48,q:4.16,d:3.2,years:'MATH 116 and 104'},
+    format:{homework:'Book problems on paper: her Fall 2026 141 sets run 643 problems, about 43 a week',exams:'4 tests (about 75–80%) + a final (25%); no notes, show every step',quizzes:'Weekly, on the Friday 15B day',extras:'Sample tests close to the real ones; test corrections win points back'},
+    likes:[{t:'Clear, step-by-step explaining',n:'18 reviews',q:'won’t move on unless everyone has a grasp'},{t:'Cares that you pass',n:'10 reviews',q:'genuinely wants you to get it'},{t:'Corrections and retakes',n:'8 reviews'},{t:'Sample tests match the exams',n:'5 reviews'}],
+    warns:[{t:'Grade is almost all exams',n:'7 reviews',q:'80% Exams'},{t:'Heavy homework',n:'6 reviews',q:'40+ homework problems every week'},{t:'Over-explains, picks the hardest method',n:'4 reviews'},{t:'Sharp or mocking tone',n:'3 reviews, 2022–26'}],
+    src:'RateMyProfessors, San Diego Mesa College: all reviews read Oct 11, 2026. Homework count: her Fall 2026 MATH 141 schedule.'},
+  'Huynh':{name:'Christina Huynh',course:'MATH 141',
+    why:'The morning 141X pair, Tue/Thu 8:35. Caring and structured to some, fast and disorganized to others, with very heavy online homework.',
+    overall:3.5,ratings:128,difficulty:3.2,course1:{label:'MATH 141 only',n:20,q:3.55,d:3.7,years:'2014–25'},
+    format:{homework:'Heavy online homework (MyOpenMath) plus classwork',exams:'Unit exams + a final that can replace the lowest',quizzes:'Weekly, some in groups; lowest dropped',extras:'Study guides for extra credit'},
+    likes:[{t:'Caring',n:'7 reviews',q:'genuinely cares about you and your success'},{t:'Study guides close to the exams',n:'5 reviews'},{t:'Structured lectures',n:'4 reviews'}],
+    warns:[{t:'Very heavy homework',n:'6 reviews',q:'tons of homework… hours and hours'},{t:'Fast or disorganized',n:'4 reviews',q:'Very unorganized lectures'},{t:'Recent sections rated low',n:'7 reviews, 2025–26'}],
+    src:'RateMyProfessors, San Diego Mesa College: all 129 reviews read Oct 11, 2026.'},
+  'Fusco Hernandez':{name:'Amanda Fusco Hernandez',course:'CHEM 152',pick:{label:'First pick'},
+    why:'The best-rated chemistry teacher with the most reviews. Organized step-by-step slides, and her study guides look exactly like her exams.',
+    overall:4.3,ratings:136,difficulty:2.8,course1:{label:'CHEM 152 only',n:19,years:'2023–26'},
+    format:{homework:'One online homework and one classwork a week, about 10% of the grade',exams:'About every 2 weeks: 4 + a final, lowest dropped; 85–90% of the grade',extras:'No curve, no extra credit',attendance:'Mandatory (10 of 15 reviews that say)'},
+    likes:[{t:'Study guides match the exams',q:'look exactly like the exams'},{t:'Organized step-by-step slides, good for students new to chemistry'},{t:'Lowest exam dropped',n:'5 reviews'}],
+    warns:[{t:'Strict on small mistakes',n:'2 reviews',q:'takes points off for the smallest mistakes'},{t:'More math than expected',q:'ALOT of math'}],
+    src:'RateMyProfessors, San Diego Mesa College: CHEM 152 reviews since 2023 read Oct 11, 2026.'},
+  'Chadegani':{name:'Fatemeh Chadegani',course:'CHEM 152L',basis:'These reviews are from her CHEM 152 lecture. On this page she teaches only the lab (Mon 2:20); her lecture meets Mon/Wed 11:10, the same hour as Squillaro’s math.',
+    why:'Weekly quizzes that match the homework and lots of extra credit, but recent reviews report errors in her materials.',
+    overall:4.0,ratings:76,difficulty:2.9,course1:{label:'CHEM 152 only',n:23,years:'2023–26'},
+    format:{homework:'Online, Pearson code (older review); no textbook needed (2024)',exams:'20 questions or fewer; final can be optional (2025)',quizzes:'Weekly, on paper, in class',extras:'Lots of extra credit (8 reviews); lowest scores dropped; lectures on YouTube'},
+    likes:[{t:'Quizzes match the homework',q:'Quizzes exactly like the homework'},{t:'Extra credit and drops',n:'8 reviews'}],
+    warns:[{t:'Errors in slides, quizzes and keys',q:'makes a lot of errors on lecture materials'},{t:'Hard-to-read handwriting'}],
+    src:'RateMyProfessors, San Diego Mesa College: CHEM 152 reviews since 2023 read Oct 11, 2026.'},
+  'Parker':{name:'Lance Parker',course:'CHEM 152',
+    why:'The hardest chemistry grader here. Some call him the best preparation for CHEM 200; several say he talks down to students.',
+    overall:3.5,ratings:48,difficulty:3.7,course1:{label:'CHEM 152 only',n:26,years:'2023–26'},
+    format:{homework:'Weekly (13 assignments)',exams:'Six exams; curve disputed'},
+    likes:[{t:'Prepares you for CHEM 200',q:'one of the best STEM lecturers'}],
+    warns:[{t:'Belittles students',n:'5 one-star reviews',q:'maybe you should change your career choice'}],
+    src:'RateMyProfessors, San Diego Mesa College: CHEM 152 reviews since 2023 read Oct 11, 2026.'},
+  'Byk':{name:'Tamara Byk',course:'CHEM 152',basis:'All her reviews are from her CHEM 152L lab, not the lecture. Her grading and how she handles questions carry over; the lecture format may differ.',
+    why:'Always helps, but grades hard on details. Every review is for her lab; none cover her lecture.',
+    overall:4.3,ratings:20,difficulty:3.1,course1:{label:'CHEM 152L only',n:7,q:3.57,d:2.9,years:'2021–26'},
+    format:{homework:'Pre-labs graded to a rubric; 12 labs, hard to make up',exams:'Review guide + an old practice exam close to the real one (1 review)',extras:'A = 88–100%; points off at 15 minutes late'},
+    likes:[{t:'Always helps',n:'11 reviews',q:'she will drop anything she is doing to help'},{t:'Clear rubric',n:'6 reviews'}],
+    warns:[{t:'Tough grader on sig figs and format',n:'7 reviews',q:'no one really got above a 95'},{t:'Accent hard to follow',n:'7 reviews'},{t:'Curt with repeat questions',n:'4 reviews'}],
+    src:'RateMyProfessors, San Diego Mesa College: all reviews read Oct 11, 2026.'},
+  'Moore':{name:'Danica Moore',course:'CHEM 152',basis:'Her 4.5 is mostly CHEM 100 students. The three reviews of her CHEM 152 lecture (filed under CHEM 200, two say outright it is for 152) are the ones to read.',
+    why:'Loved in CHEM 100; her CHEM 152 students in Fall 2025 call her the hardest grader they have had and condescending when asked for help.',
+    overall:4.5,ratings:44,difficulty:2.8,course1:{label:'CHEM 152 lecture',n:3,q:1.67,d:4.0,years:'Dec 2025 – May 2026'},
+    format:{homework:'Extensive, up to 20 pages a week; errors in it (2026)',exams:'About 80% of the grade; no notes on tests',extras:'No extra credit (Dec 2025)'},
+    likes:[{t:'CHEM 100: funny, makes complicated topics easy',n:'2 reviews, 2026',q:'made chemistry fun and understandable'},{t:'Practice quizzes and exams close to the real ones',n:'1 review, CHEM 100'}],
+    warns:[{t:'Hardest grader',n:'2 of 3 CHEM 152 reviews',q:'it was her job to try and fail us unless we proved ourselves worthy of passing'},{t:'Condescending when you ask for help',n:'2 reviews',q:'if you have any sliver of doubt, find someone else'},{t:'Teach yourself for the exams',n:'2 reviews'}],
+    src:'RateMyProfessors, San Diego Mesa College (4.5, 44 ratings, 83% would take again, 2.8 difficulty), newest reviews read Oct 20, 2026.'},
+  'Fremland':{name:'Robert Fremland',course:'CHEM 152L',
+    why:'The best-rated chemistry teacher on this page: 188 of 204 ratings are five stars. His lab has no exams, takes late work, and he works one-on-one when you are stuck.',
+    overall:4.8,ratings:204,difficulty:2.3,course1:{label:'CHEM 152L only',n:2,q:5.0,d:2.0,years:'2025–26'},
+    format:{homework:'Lab reports; no exams in the lab',extras:'Accepts late work all semester; one makeup lab; lowest lab dropped (2025)'},
+    likes:[{t:'Helps with the lecture material too',q:'He will genuinely help you out if you are struggling with concepts in your chemistry lectures'},{t:'One-on-one help',q:'He always worked 1 on 1 with me when I needed help'},{t:'Funny, organized, clear grading',n:'most reviews'}],
+    warns:[{t:'Late work piles up if you let it',n:'1 review, 2025',q:'Don’t fall behind though'}],
+    src:'RateMyProfessors, San Diego Mesa College (4.8, 204 ratings, 96% would take again, 2.3 difficulty), read Oct 20, 2026; district listing 4.9, 24 ratings.'},
+  'Lee':{name:'Hua-Kuang Lee',course:'CHEM 152L',basis:'No San Diego listing. These two reviews are from a Hua-Kuang Lee teaching General Chemistry 1 lab at the University of San Francisco; the name and course match, but it may not be the same person.',
+    why:'No Mesa ratings. A same-named general chemistry lab teacher in San Francisco is rated a nitpicky grader with detailed rubrics.',
+    overall:null,
+    likes:[{t:'One bad lab score does not sink the grade',n:'1 review, USF 2025'}],
+    warns:[{t:'Nitpicky, rubric-heavy grading',n:'2 reviews, USF 2024–25',q:'save yourself the stress of taking his class'}],
+    src:'RateMyProfessors: University of San Francisco listing, read Oct 20, 2026; no San Diego Mesa College or district listing found.'},
+  'Saidane':{name:'Saloua Saidane',course:'CHEM 152',basis:'Her five newest Mesa reviews, plus two 2023 CHEM 152 reviews on her older district listing. Her CHEM 152 students rate her far higher than her organic chemistry students, who drive the 3.4.',
+    why:'Her CHEM 152 students give her 5 of 5: easy steps first, then the science behind them. Her organic chemistry students rate her harsh. Mon/Wed 2:20, right after math.',
+    overall:3.4,ratings:162,difficulty:3.6,course1:{label:'CHEM 152 only',n:4,q:5.0,d:2.5,years:'2023–25'},
+    format:{homework:'Weekly, written by her, about an hour (Dec 2024)',exams:'Quiz and test heavy; tests long, curved (Dec 2024)',extras:'2023: study guides nearly copy the exams; tests use the homework questions'},
+    likes:[{t:'Easy steps, then the science behind them',q:'teaches you how to do the basic chemistry stuff with easy steps to follow, and then explains the science behind it'},{t:'Visual examples, real-life examples',n:'2 reviews'},{t:'Homework and study guides match the tests',n:'3 reviews, 2023–25'}],
+    warns:[{t:'Long tests, short on time',n:'3 reviews',q:'many not finishing in the allotted time'},{t:'Not super friendly',n:'2 reviews'},{t:'Harsh in organic chemistry (CHEM 231)',n:'3 reviews, 2024–25'},{t:'Said to be retiring soon (Dec 2024 review); still on the Spring 2027 schedule'}],
+    src:'RateMyProfessors: San Diego Mesa College listing (3.4, 162 ratings, 54% would take again, 3.6 difficulty), newest five reviews, read Oct 20, 2026; San Diego Community College District listing (4.4, 7 ratings), read Oct 20, 2026.'},
+  'Huang':{name:'Wei-Hao Huang',course:'CHEM 152',basis:'No reviews cover his CHEM 152 lecture. These come from his CHEM 100 and organic chemistry lectures and his CHEM 152L lab; his lecture style carries over, though organic is a harder course.',
+    why:'Loved in the lab, mixed in lecture. No reviews cover his CHEM 152 lecture.',
+    overall:3.7,ratings:15,difficulty:2.7,course1:{label:'Lecture (CHEM 100, 231)',n:8,q:3.0,d:3.1,years:'2020–23'},
+    format:{exams:'CHEM 100: 3 exams + an optional final, practice tests',extras:'152L: no exams, one lab dropped, an extra week to finish'},
+    likes:[{t:'Lots of in-class practice',n:'3 reviews'},{t:'Funny; the lab is easy',n:'5 reviews',q:'hilarious and the class was also quite easy'}],
+    warns:[{t:'Overcomplicates lecture',n:'4 reviews',q:'makes this class way MORE complicated'},{t:'Heavy accent',n:'3 reviews'}],
+    src:'RateMyProfessors, San Diego Mesa College: all reviews read Oct 11, 2026.'},
+  'Frondarina':{name:'Errysteinn Frondarina',course:'CHEM 152L',
+    why:'Every review is five stars: patient, clear about grading, and a light lab load.',
+    overall:5.0,ratings:9,difficulty:1.4,course1:{label:'CHEM 152L only',n:9,q:5.0,d:1.3,years:'2026'},
+    format:{homework:'A short pre-lab and a few post-lab questions each week; no lab report',inclass:'A short lecture before each lab'},
+    likes:[{t:'Patient, answers every question',n:'8 reviews',q:'would patiently answer them all'},{t:'Clear grading',n:'7 reviews'},{t:'Light, manageable load',n:'5 reviews'}],
+    warns:[{t:'Slow to grade',n:'1 review'}],
+    src:'RateMyProfessors, San Diego Mesa College: all 10 reviews read Oct 11, 2026.'},
+  'Güido':{name:'Gibrán Güido',course:'ENGL C1001',basis:'All 7 reviews are from his ENGL C1000, the course before C1001. His grading, workload and class style carry over.',pick:{label:'Pick'},
+    why:'Teaches the ENGL C1000 section you are both in now. Lenient and approachable, papers instead of exams. All 7 reviews are for C1000.',
+    overall:3.4,ratings:7,difficulty:2.3,course1:{label:'ENGL C1000 only',n:7,q:3.43,d:2.3,years:'2024–26'},
+    format:{homework:'Weekly reflections, two books, discussions',exams:'None; papers only',extras:'Extra credit; videos and read-alouds in class'},
+    likes:[{t:'Lenient, accepts late work',n:'5 reviews'},{t:'Easy to talk to',n:'4 reviews'},{t:'Engaging readings',n:'3 reviews',q:'insightful and eye opening'}],
+    warns:[{t:'Misses class',n:'3 reviews',q:'went MIA half way'},{t:'Readings hard to find on Canvas',n:'1 review'}],
+    src:'RateMyProfessors, San Diego Mesa College: all 7 reviews read Oct 11, 2026.'},
+  'Alfonsi':{name:'Marie Alfonsi',course:'ENGL C1001',pick:{label:'Honors section',second:true},
+    why:'Every one of her 8 reviews for this course is five stars. Conferences on each draft and resubmissions, but attendance counts toward the grade.',
+    overall:4.8,ratings:31,difficulty:2.7,course1:{label:'ENGL 205 (now C1001)',n:8,q:5.0,d:3.0,years:'2018–24'},
+    format:{homework:'A few short assignments a week; no textbook to buy (2024–26)',exams:'None; three essays a term, each with a rough draft',inclass:'Discussion and peer review; a one-on-one conference on each draft',attendance:'Mandatory (25 of 30 that say); it counts for points',extras:'Resubmissions and make-up essays allowed'},
+    likes:[{t:'One-on-one help on every draft',n:'≈7 reviews',q:'meet her individually to correct it before submitting'},{t:'Resubmit until you get the grade',n:'≈4 reviews'},{t:'Caring, patient',n:'most reviews'}],
+    warns:[{t:'Attendance is graded',n:'≈5 reviews',q:'I ended up with a B bc of it'},{t:'Heavy weekly load at times',n:'2 reviews, 2022–23'},{t:'Slow feedback',n:'1 review, 2026'}],
+    src:'RateMyProfessors, San Diego Mesa College: all 31 reviews read Oct 11, 2026.'}
+};
+</script>
+<script>
+// ---- teacher card: tap a class block or a professor row ----
+(function(){
+  var tc=document.getElementById('tc'), box=document.getElementById('tcbox'), last=null;
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function bar(label,sub,v,diff){ if(v==null) return ''; return '<div class="tc-stat"><span class="k">'+esc(label)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="tc-bar'+(diff?' diff':'')+'"><i style="width:'+(v/5*100).toFixed(1)+'%"></i></span><span class="v">'+v.toFixed(v%1&&String(v).split('.')[1].length>1?2:1)+'</span></div>'; }
+  function said(list,cls,title){ if(!list||!list.length) return ''; return '<div class="'+cls+'"><h4>'+title+'</h4><ul>'+list.map(function(x){return '<li><b>'+esc(x.t)+'</b>'+(x.n?'<span class="n">'+esc(x.n)+'</span>':'')+(x.q?'<q>'+esc(x.q)+'</q>':'')+'</li>';}).join('')+'</ul></div>'; }
+  window.openTeacher=function(key,where,course){
+    var p=PROF[key]; if(!p) return; var c=COURSE[course||p.course]||{};
+    var h='<div class="tc-head"><div class="tc-course">'+esc(c.code||'')+(c.title?' · '+esc(c.title):'')+(c.units?' · '+c.units+(c.units==1?' unit':' units'):'')+'</div>'
+      +'<button class="tc-x" type="button" data-close>Close</button>'
+      +'<h2 class="tc-name" id="tcname">'+esc(p.name)+'</h2>'
+      +((where||p.where)?'<div class="tc-where">'+esc(where||p.where)+'</div>':'')+'</div>';
+    if(p.pick) h+='<span class="tc-pick'+(p.pick.second?' second':'')+'">'+esc(p.pick.label)+'</span>';
+    if(p.why) h+='<p class="tc-why">'+esc(p.why)+'</p>';
+    if(p.overall!=null) h+='<div class="tc-stats">'
+      +bar('Overall',p.ratings+' ratings',p.overall,false)
+      +(p.course1?bar(p.course1.label,p.course1.n+' reviews'+(p.course1.years?' · '+p.course1.years:''),p.course1.q,false):'')
+      +(p.recent?bar(p.recent.label,p.recent.n+' reviews',p.recent.q,false):'')
+      +bar('Difficulty',p.course1&&p.course1.d!=null?p.course1.label.replace(/ only$/,'')+': '+p.course1.d.toFixed(1):'out of 5',p.difficulty,true)
+      +'<div class="tc-scale"><span></span><span><em>0</em><em>1</em><em>2</em><em>3</em><em>4</em><em>5</em></span><span></span></div></div>';
+    if(p.basis) h+='<p class="tc-basis"><b>Other courses</b>'+esc(p.basis)+'</p>';
+    var f=p.format||{}, rows=[['Homework',f.homework],['Exams',f.exams],['Quizzes',f.quizzes],['In class',f.inclass],['Attendance',f.attendance],['Extras',f.extras]].filter(function(r){return r[1];});
+    if(rows.length) h+='<div><h4>How the class runs</h4><dl class="tc-fmt">'+rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl></div>';
+    var s=said(p.likes,'likes','Students like')+said(p.warns,'warns','Students warn');
+    if(s) h+='<div class="tc-said">'+s+'</div>';
+    if(c.desc||c.counts||c.needs) h+='<div class="tc-crs"><h4>The course</h4>'+(c.desc?'<p>'+esc(c.desc)+'</p>':'')+(c.counts?'<p><b>Counts for:</b> '+esc(c.counts)+'</p>':'')+(c.needs?'<p><b>Needs first:</b> '+esc(c.needs)+'</p>':'')+'</div>';
+    h+='<p class="tc-src">'+esc(p.src||'')+'</p>';
+    box.innerHTML=h; box.scrollTop=0; last=document.activeElement;
+    tc.hidden=false; document.body.classList.add('tc-lock'); box.querySelector('[data-close]').focus({preventScroll:true}); box.scrollTop=0; requestAnimationFrame(function(){box.scrollTop=0});
+  };
+  function close(){ tc.hidden=true; document.body.classList.remove('tc-lock'); if(last&&last.focus) last.focus(); }
+  tc.addEventListener('click',function(e){ if(e.target===tc||e.target.hasAttribute('data-close')) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!tc.hidden) close(); });
+  function wire(el){ var k=el.getAttribute('data-prof'); el.setAttribute('role','button'); el.setAttribute('tabindex','0');
+    el.addEventListener('click',function(){ openTeacher(k,el.getAttribute('data-where'),el.getAttribute('data-course')); });
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openTeacher(k,el.getAttribute('data-where'),el.getAttribute('data-course')); } }); }
+  window.wireTeachers=function(root){ (root||document).querySelectorAll('[data-prof]:not([data-wired])').forEach(function(el){ el.setAttribute('data-wired','1'); wire(el); }); };
+  window.profFor=function(sub){ for(var k in PROF){ if(sub&&sub.indexOf(PROF[k].match||k)>=0) return k; } return null; };
+  wireTeachers();
+})();
+</script>
+<script>
+(function(){
+  var H=68; try{var hv=+localStorage.getItem('schedHour'); if(hv>=24&&hv<=140) H=hv;}catch(e){}
+  function V(hours,px){ return 'calc(var(--hour) * '+hours+(px?' + '+px+'px':'')+')'; }
+  var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  function t(h,m){return h*60+(m||0);}
+  function hm(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mm=m%60;h=h%12||12;return h+':'+(mm<10?'0':'')+mm;}
+  function ap(m){m=((m%1440)+1440)%1440;return hm(m)+(m<720?' AM':' PM');}
+  function dur(m){if(!m) return 'none';var h=Math.floor(m/60),r=m%60;return ((h?h+' h':'')+(h&&r?' ':'')+(r?r+' min':'')).trim();}
+
+  // ---- the rules every week is filled by ----
+  var CLOSE=[t(20,30),t(20,30),t(20,30),t(20,30),t(21,30),t(21,30),t(19,30)];
+  var OPEN=t(11,30), WORKLEN=300, WORK_HOME=30;
+  function south(m){ if(m>=t(6,50)&&m<t(8,40)) return 'tr'; if((m>=t(6,10)&&m<t(6,50))||(m>=t(8,40)&&m<t(9,20))) return 'ty'; return 'tg'; }
+  function north(m){ if(m>=t(14,45)&&m<t(17,45)) return 'tr'; if((m>=t(14,0)&&m<t(14,45))||(m>=t(17,45)&&m<t(18,15))) return 'ty'; return 'tg'; }
+  function traffic(m){return m<t(12,0)?south(m):north(m);}
+  var MIN={tg:40,ty:45,tr:60}, BAND={tg:'clear',ty:'shoulder',tr:'crush'};
+  function driveIn(start){ var len=60, dep, b; for(var k=0;k<3;k++){ dep=start-5-len; b=south(dep); len=MIN[b]; } dep=start-5-len; return {dep:dep,len:len,band:south(dep)}; }
+  function driveOut(leave){ var b=north(leave); return {home:MIN[b],work:MIN[b]-10,band:b}; }
+
+  var RMP={'Fusco Hernandez':'4.3 ★ (136) · 78%','Squillaro':'4.2 ★ (98) · 77%','Huynh':'3.5 ★ (128) · 62%','Huang':'3.7 ★ (15) · 67%','Parker':'3.5 ★ (48) · 62%','Güido':'3.4 ★ (7) · 71%','Chadegani':'4.0 ★ (76) · 74%','Moore':'4.5 ★ (44) · 83%','Fremland':'4.8 ★ (204) · 96%','Saidane':'3.4 ★ (162) · 54%','Alfonsi':'4.8 ★ (31) · 94%','Dohr':'4.3 ★ (38) · 88%','Hanaoka':'4.6 ★ (9) · 80%','Rothenhaus':'3.4 ★ (39) · 61%'}
+  function rmpFor(x){for(var k in RMP){if(x.indexOf(k)>=0) return RMP[k];} return '';}
+
+  function studyTxt(sh){ return (sh.range&&sh.altMin)?(sh.studyMin/60).toFixed(1)+' – '+((sh.studyMin+sh.altMin)/60).toFixed(1)+' h':dur(sh.studyMin); }
+  function C(d,s,e,c,l,sub){return {d:d,s:s,e:e,c:c,l:l,sub:sub||''};}
+  // ---- Spring 2027 sections (district class search, term 2273, read Oct 19, 2026) ----
+  var SQ=[C([0,2],t(11,10),t(13,35),'math','MATH 141','Squillaro · MS-220 · #51715'),C([4],t(11,10),t(14,20),'math','MATH 15B','Squillaro · MS-220 · #51716')];
+  var HU=[C([1,3],t(8,35),t(11,0),'math','MATH 141','Huynh · MS-218 · #51710'),C([1,3],t(11,10),t(12,0),'math','MATH 15B','Huynh · MS-218 · #51714')];
+  var G1=C([1,3],t(15,55),t(17,15),'engl','ENGL C1001','Güido · D-106 · #51056');
+  var G2=C([1,3],t(17,30),t(18,50),'engl','ENGL C1001','Güido · D-106 · #51058');
+  var LAB_CHAD=C([0],t(14,20),t(17,20),'sci','CHEM 152L lab','Chadegani · MS-401 · #50743');
+  function ST(d,s0,e0){return C(d,s0,e0,'study','Study','LRC');}
+
+  var shapes=[
+    {key:'1',name:'1 · Squillaro + Moore',short:'Squillaro + Moore',dayWake:true,desc:"Squillaro for math, Moore for chemistry on Tue/Thu, Güido at 3:55; every class at 11:10 or later.",
+     blocks:SQ.concat([C([1,3],t(11,10),t(12,30),'sci','CHEM 152','Moore · MS-413 · #50694'),LAB_CHAD,G1]),
+     study:[ST([0,1,2,3],t(10,15),t(11,0)),ST([1,3],t(13,15),t(15,55))],
+     lunch:[C([1,3],t(12,30),t(13,15),'lunch','Lunch / ENGL notes',''),C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons')],
+     split:[{d:2,s:t(14,20),e:t(18,0)}],range:true,
+     english:'Güido, TuTh 3:55',chem:'Moore TuTh 11:10 · Chadegani lab Mon 2:20',math:'Squillaro, MW 11:10 + Fri 11:10',seats:'Squillaro 0 / 36, opening day',
+     notes:['Up at 8:30, on the road at 9:30 in clear traffic; LRC study 10:15–11:00 before every 11:10 class Mon–Thu.','Monday: math, lunch at the Commons, the lab 2:20–5:20. Wednesday: math, lunch, then drawn two ways: study till 6, or work.','Tue/Thu: chemistry 11:10, lunch / ENGL notes 12:30–1:15, LRC study 1:15–3:55, English 3:55–5:15. Friday: 15B 11:10–2:20, then the work window.']},
+    {key:'1b',name:'1b · Squillaro + Moore, later mornings',short:'1b · later mornings',dayWake:true,desc:"Week 1 without the 10:15 study before class: leave home at 10:25 for the 11:10 classes.",
+     blocks:SQ.concat([C([1,3],t(11,10),t(12,30),'sci','CHEM 152','Moore · MS-413 · #50694'),LAB_CHAD,G1]),
+     study:[ST([1,3],t(13,15),t(15,55))],
+     lunch:[C([1,3],t(12,30),t(13,15),'lunch','Lunch / ENGL notes',''),C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons')],
+     split:[{d:2,s:t(14,20),e:t(18,0)}],range:true,
+     english:'Güido, TuTh 3:55',chem:'Moore TuTh 11:10 · Chadegani lab Mon 2:20',math:'Squillaro, MW 11:10 + Fri 11:10',seats:'Squillaro 0 / 36, opening day',
+     notes:['No study before class: on the road at 10:25 for every 11:10 class, Mon–Fri.','Monday: math, lunch at the Commons, the lab 2:20–5:20. Wednesday: math, lunch, then drawn two ways: study till 6, or work.','Tue/Thu: chemistry 11:10, lunch / ENGL notes 12:30–1:15, LRC study 1:15–3:55, English 3:55–5:15. Friday: 15B 11:10–2:20, then the work window.']},
+    {key:'4',name:'2 · Squillaro, chemistry Mon/Wed',short:'Chem Mon/Wed',dayWake:true,desc:"Squillaro, then Saidane’s chemistry right after on Mon/Wed; Huang’s Tuesday lab; work only Fri–Sun.",
+     blocks:SQ.concat([C([0,2],t(14,20),t(15,45),'sci','CHEM 152','Saidane · MS-413 · #54536'),C([1],t(11,10),t(14,5),'sci','CHEM 152L lab','Huang · MS-401 · #50702'),G1]),
+     study:[ST([0,1,2],t(10,15),t(11,0)),ST([0,2],t(15,45),t(18,0)),ST([1],t(14,50),t(15,55)),ST([3],t(10,15),t(12,0)),ST([3],t(12,45),t(15,55))],
+     lunch:[C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons'),C([1],t(14,5),t(14,50),'lunch','Lunch / ENGL notes',''),C([3],t(12,0),t(12,45),'lunch','Lunch / ENGL notes','')],
+     split:[],
+     english:'Güido, TuTh 3:55',chem:'Saidane MW 2:20 · Huang lab Tue 11:10',math:'Squillaro, MW 11:10 + Fri 11:10',seats:'Squillaro 0 / 36, opening day',
+     notes:['Mon/Wed: LRC study 10:15–11:00, math 11:10–1:35, lunch at the Commons, chemistry 2:20–3:45, then LRC study till 6. Work after 3:45 would start past 4:20 and end at the 8:30 close, short of 5 hours, so Mon/Wed are study days.','Tuesday: LRC study 10:15–11:00, the lab 11:10–2:05, lunch / ENGL notes, study 2:50–3:55, English. Thursday: LRC study 10:15–12:00, lunch, study 12:45–3:55, English 3:55–5:15.','Friday: 15B 11:10–2:20, then the work window.']},
+    {key:'5',name:'3 · Squillaro + Parker, late English',short:'Parker, late',dayWake:true,desc:"Squillaro, Parker’s lecture and lab back to back on Tue/Thu, Güido’s 5:30 section; Mon/Wed afternoons open.",
+     blocks:SQ.concat([C([1,3],t(12,45),t(14,5),'sci','CHEM 152','Parker · MS-411 · #50695'),C([1],t(14,20),t(17,15),'sci','CHEM 152L lab','Parker · MS-401 · #50704'),G2]),
+     study:[ST([0,2],t(10,15),t(11,0)),ST([1,3],t(10,15),t(12,0)),ST([3],t(14,5),t(16,45))],
+     lunch:[C([1,3],t(12,0),t(12,45),'lunch','Lunch / ENGL notes',''),C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons'),C([3],t(16,45),t(17,30),'lunch','Dinner','')],
+     split:[{d:0,s:t(14,20),e:t(18,0)},{d:2,s:t(14,20),e:t(18,0)}],range:true,
+     english:'Güido, TuTh 5:30',chem:'Parker TuTh 12:45 · his lab Tue 2:20',math:'Squillaro, MW 11:10 + Fri 11:10',seats:'Squillaro 0 / 36, opening day',
+     notes:['Tue/Thu: LRC study 10:15–12:00, lunch / ENGL notes, chemistry 12:45–2:05. Tuesday the lab runs 2:20–5:15, then English 5:30–6:50. Thursday: study 2:05–4:45, dinner, English.','Mon/Wed: LRC study 10:15–11:00, math 11:10–1:35, lunch at the Commons, then drawn two ways: study till 6, or work.','Friday: 15B 11:10–2:20, then the work window.']},
+    {key:'6',name:'4 · Squillaro + Moore, Wednesday lab',short:'Moore, Wed lab',dayWake:true,desc:"Moore’s Tue/Thu chemistry with Lee’s Wednesday lab; Monday afternoon opens for work.",
+     blocks:SQ.concat([C([1,3],t(11,10),t(12,30),'sci','CHEM 152','Moore · MS-413 · #50694'),C([2],t(14,20),t(17,15),'sci','CHEM 152L lab','Lee · MS-401 · #50705'),G1]),
+     study:[ST([0,1,2,3],t(10,15),t(11,0)),ST([1,3],t(13,15),t(15,55))],
+     lunch:[C([1,3],t(12,30),t(13,15),'lunch','Lunch / ENGL notes',''),C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons')],
+     split:[{d:0,s:t(14,20),e:t(18,0)}],range:true,
+     english:'Güido, TuTh 3:55',chem:'Moore TuTh 11:10 · Lee lab Wed 2:20',math:'Squillaro, MW 11:10 + Fri 11:10',seats:'Squillaro 0 / 36, opening day',
+     notes:['Mon–Thu: LRC study 10:15–11:00 before the 11:10 class.','Monday: math, lunch at the Commons, then drawn two ways: study till 6, or work. Wednesday: math, lunch, the lab 2:20–5:15.','Tue/Thu: chemistry 11:10, lunch / ENGL notes, LRC study 1:15–3:55, English 3:55–5:15. Friday: 15B, then the work window.']},
+    {key:'7',name:'5 · Squillaro + Parker, Monday lab',short:'Parker, Mon lab',dayWake:true,desc:"Parker’s Tue/Thu 12:45 chemistry with Chadegani’s Monday lab and Güido at 3:55.",
+     blocks:SQ.concat([C([1,3],t(12,45),t(14,5),'sci','CHEM 152','Parker · MS-411 · #50695'),LAB_CHAD,G1]),
+     study:[ST([0,2],t(10,15),t(11,0)),ST([1,3],t(10,15),t(12,0)),ST([1,3],t(14,5),t(15,55))],
+     lunch:[C([1,3],t(12,0),t(12,45),'lunch','Lunch / ENGL notes',''),C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons')],
+     split:[{d:2,s:t(14,20),e:t(18,0)}],range:true,
+     english:'Güido, TuTh 3:55',chem:'Parker TuTh 12:45 · Chadegani lab Mon 2:20',math:'Squillaro, MW 11:10 + Fri 11:10',seats:'Squillaro 0 / 36, opening day',
+     notes:['Tue/Thu: LRC study 10:15–12:00, lunch / ENGL notes, chemistry 12:45–2:05, study 2:05–3:55, English 3:55–5:15.','Mon/Wed: LRC study 10:15–11:00, math, lunch at the Commons. Monday the lab 2:20–5:20; Wednesday study till 6, or work.','Friday: 15B, then the work window.']},
+    {key:'8',name:'6 · Squillaro, afternoon chemistry',short:'Afternoon chem',dayWake:true,desc:"Tue/Thu chemistry at 2:20 straight into Güido at 3:55; instructor not listed yet.",
+     blocks:SQ.concat([C([1,3],t(14,20),t(15,40),'sci','CHEM 152','instructor not listed · MS-413 · #50693'),LAB_CHAD,G1]),
+     study:[ST([0,2],t(10,15),t(11,0)),ST([1,3],t(10,15),t(12,0)),ST([1,3],t(12,45),t(14,20))],
+     lunch:[C([1,3],t(12,0),t(12,45),'lunch','Lunch / ENGL notes',''),C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons')],
+     split:[{d:2,s:t(14,20),e:t(18,0)}],range:true,
+     english:'Güido, TuTh 3:55',chem:'TuTh 2:20 (not listed) · Chadegani lab Mon 2:20',math:'Squillaro, MW 11:10 + Fri 11:10',seats:'Squillaro 0 / 36, opening day',
+     notes:['Tue/Thu: LRC study 10:15–12:00, lunch / ENGL notes, study 12:45–2:20, chemistry 2:20–3:40, English 3:55–5:15.','Mon/Wed: LRC study 10:15–11:00, math, lunch at the Commons. Monday the lab 2:20–5:20; Wednesday study till 6, or work.','Friday: 15B, then the work window.']},
+    {key:'9',name:'7 · Squillaro + Saidane, Thursday lab',short:'Saidane, Thu lab',dayWake:true,desc:"Saidane’s chemistry right after math on Mon/Wed, Fremland’s Thursday lab; work only Fri–Sun.",
+     blocks:SQ.concat([C([0,2],t(14,20),t(15,45),'sci','CHEM 152','Saidane · MS-413 · #54536'),C([3],t(11,10),t(14,5),'sci','CHEM 152L lab','Fremland · MS-401 · #50699'),G1]),
+     study:[ST([0,2,3],t(10,15),t(11,0)),ST([0,2],t(15,45),t(18,0)),ST([1],t(10,15),t(12,0)),ST([1],t(12,45),t(15,55)),ST([3],t(14,50),t(15,55))],
+     lunch:[C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons'),C([1],t(12,0),t(12,45),'lunch','Lunch / ENGL notes',''),C([3],t(14,5),t(14,50),'lunch','Lunch / ENGL notes','')],
+     split:[],
+     english:'Güido, TuTh 3:55',chem:'Saidane MW 2:20 · Fremland lab Thu 11:10',math:'Squillaro, MW 11:10 + Fri 11:10',seats:'Squillaro 0 / 36, opening day',
+     notes:['Mon/Wed: LRC study 10:15–11:00, math 11:10–1:35, lunch at the Commons, chemistry 2:20–3:45, then LRC study till 6.','Tuesday: LRC study 10:15–12:00, lunch / ENGL notes, study 12:45–3:55, English. Thursday: study 10:15–11:00, the lab 11:10–2:05, lunch, study 2:50–3:55, English.','Friday: 15B 11:10–2:20, then the work window.']},
+    {key:'9b',name:'7b · Squillaro + Saidane, later mornings',short:'7b · later mornings',dayWake:true,desc:"Week 7 without the study before class: leave home at 10:25 for the 11:10 classes.",
+     blocks:SQ.concat([C([0,2],t(14,20),t(15,45),'sci','CHEM 152','Saidane · MS-413 · #54536'),C([3],t(11,10),t(14,5),'sci','CHEM 152L lab','Fremland · MS-401 · #50699'),G1]),
+     study:[ST([0,2],t(15,45),t(18,0)),ST([1],t(13,55),t(15,55)),ST([3],t(14,50),t(15,55))],
+     lunch:[C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons'),C([3],t(14,5),t(14,50),'lunch','Lunch / ENGL notes','')],
+     split:[],
+     english:'Güido, TuTh 3:55',chem:'Saidane MW 2:20 · Fremland lab Thu 11:10',math:'Squillaro, MW 11:10 + Fri 11:10',seats:'Squillaro 0 / 36, opening day',
+     notes:['No study before class: on the road at 10:25 for the 11:10 classes Mon, Wed, Thu and Fri.','Mon/Wed: math 11:10–1:35, lunch at the Commons, chemistry 2:20–3:45, then LRC study till 6.','Tuesday: LRC study 1:55–3:55, English 3:55–5:15. Thursday: the lab 11:10–2:05, lunch, study 2:50–3:55, English.','Friday: 15B 11:10–2:20, then the work window.']}
+  ];
+
+  // ---- Japanese toggle: JAPN 101, Spring 2027 sections, the best fit for each plan ----
+  function J(d,s,e,sub){return C(d,s,e,'japn','JAPN 101',sub);}
+  var DOHR=J([1,3],t(19,5),t(20,30),'Dohr · Zoom from home · #51573'), YOSH=J([0,2],t(17,30),t(19,55),'Yoshida · LRC-213 · #51614');
+  var DOHR_NOTE='Japanese: JAPN 101 Tue/Thu 7:05–8:30 PM on Zoom (Dohr, #51573), from home after English. Tue/Thu are already no-work days, so no work is lost.';
+  var JP={
+    '1':{campus:[DOHR],note:DOHR_NOTE},
+    '4':{campus:[DOHR],note:DOHR_NOTE},
+    '1b':{campus:[DOHR],note:DOHR_NOTE},
+    '6':{campus:[DOHR],note:DOHR_NOTE},
+    '7':{campus:[DOHR],note:DOHR_NOTE},
+    '8':{campus:[DOHR],note:DOHR_NOTE},
+    '9':{campus:[DOHR],note:DOHR_NOTE},
+    '9b':{campus:[DOHR],note:DOHR_NOTE},
+    '5':{campus:[YOSH],study:[ST([0,2],t(10,15),t(11,0)),ST([0,2],t(14,20),t(17,30)),ST([1,3],t(10,15),t(12,0)),ST([3],t(14,5),t(16,45))],split:[],note:'Japanese: JAPN 101 Mon/Wed 5:30–7:55 PM in person (Yoshida, LRC-213, #51614), with LRC study 2:20–5:30 before it. Mon/Wed stop being work days.'}
+  };
+
+  // ---- English toggle: Alfonsi's honors section (LGBTQ+ perspective), #51077 Tue/Thu 9:35–10:55, D-107 ----
+  var AL1=C([1,3],t(9,35),t(10,55),'engl','ENGL C1001','Alfonsi · D-107 · #51077');
+  var MOORE=C([1,3],t(11,10),t(12,30),'sci','CHEM 152','Moore · MS-413 · #50694'), PARK=C([1,3],t(12,45),t(14,5),'sci','CHEM 152','Parker · MS-411 · #50695'), SAID=C([0,2],t(14,20),t(15,45),'sci','CHEM 152','Saidane · MS-413 · #54536');
+  var MWL=C([0,2],t(13,35),t(14,20),'lunch','Lunch','Commons');
+  var ALF={
+    '1':{blocks:SQ.concat([MOORE,LAB_CHAD,AL1]),study:[ST([0,2],t(10,15),t(11,0))],lunch:[C([1,3],t(12,30),t(13,15),'lunch','Lunch',''),MWL],
+      split:[{d:1,s:t(13,15),e:t(18,0)},{d:2,s:t(14,20),e:t(18,0)},{d:3,s:t(13,15),e:t(18,0)}],
+      notes:['Tue/Thu: English 9:35–10:55, chemistry 11:10–12:30, lunch, then drawn two ways: study till 6, or work.','Mon/Wed: LRC study 10:15–11:00, math, lunch at the Commons; Monday the lab to 5:20, Wednesday study till 6 or work.','Friday: 15B 11:10–2:20, then the work window.']},
+    '4':{blocks:SQ.concat([SAID,C([1],t(11,10),t(14,5),'sci','CHEM 152L lab','Huang · MS-401 · #50702'),AL1]),study:[ST([0,2],t(10,15),t(11,0)),ST([0,2],t(15,45),t(18,0)),ST([1],t(14,50),t(18,0)),ST([3],t(11,0),t(12,0))],lunch:[MWL,C([1],t(14,5),t(14,50),'lunch','Lunch',''),C([3],t(12,0),t(12,45),'lunch','Lunch','')],
+      split:[{d:3,s:t(12,45),e:t(18,0)}],
+      notes:['Tuesday: English 9:35–10:55, the lab 11:10–2:05, lunch, LRC study till 6 (work from 2:50 would end short of 5 hours).','Thursday: English, LRC study 11:00–12:00, lunch, then study till 6 or work.','Mon/Wed as without Alfonsi: math, Saidane’s chemistry, study till 6. Friday: 15B, then the work window.']},
+    '5':{blocks:SQ.concat([PARK,C([1],t(14,20),t(17,15),'sci','CHEM 152L lab','Parker · MS-401 · #50704'),AL1]),study:[ST([0,2],t(10,15),t(11,0)),ST([1,3],t(11,0),t(12,0))],lunch:[C([1,3],t(12,0),t(12,45),'lunch','Lunch',''),MWL],
+      split:[{d:0,s:t(14,20),e:t(18,0)},{d:2,s:t(14,20),e:t(18,0)},{d:3,s:t(14,5),e:t(18,0)}],
+      notes:['Tue/Thu: English 9:35–10:55, LRC study 11:00–12:00, lunch, chemistry 12:45–2:05. Tuesday the lab to 5:15; Thursday study till 6 or work.','Mon/Wed: LRC study 10:15–11:00, math, lunch, then study till 6 or work.','Friday: 15B, then the work window.']},
+    '6':{blocks:SQ.concat([MOORE,C([2],t(14,20),t(17,15),'sci','CHEM 152L lab','Lee · MS-401 · #50705'),AL1]),study:[ST([0,2],t(10,15),t(11,0))],lunch:[C([1,3],t(12,30),t(13,15),'lunch','Lunch',''),MWL],
+      split:[{d:0,s:t(14,20),e:t(18,0)},{d:1,s:t(13,15),e:t(18,0)},{d:3,s:t(13,15),e:t(18,0)}],
+      notes:['Tue/Thu: English 9:35–10:55, chemistry 11:10–12:30, lunch, then study till 6 or work.','Monday: math, lunch, then study till 6 or work. Wednesday: math, lunch, the lab 2:20–5:15.','Friday: 15B, then the work window.']},
+    '7':{blocks:SQ.concat([PARK,LAB_CHAD,AL1]),study:[ST([0,2],t(10,15),t(11,0)),ST([1,3],t(11,0),t(12,0))],lunch:[C([1,3],t(12,0),t(12,45),'lunch','Lunch',''),MWL],
+      split:[{d:1,s:t(14,5),e:t(18,0)},{d:2,s:t(14,20),e:t(18,0)},{d:3,s:t(14,5),e:t(18,0)}],
+      notes:['Tue/Thu: English 9:35–10:55, LRC study 11:00–12:00, lunch, chemistry 12:45–2:05, then study till 6 or work.','Mon/Wed: LRC study 10:15–11:00, math, lunch; Monday the lab to 5:20, Wednesday study till 6 or work.','Friday: 15B, then the work window.']},
+    '8':{blocks:SQ.concat([C([1,3],t(14,20),t(15,40),'sci','CHEM 152','instructor not listed · MS-413 · #50693'),LAB_CHAD,AL1]),study:[ST([0,2],t(10,15),t(11,0)),ST([1,3],t(11,0),t(12,0)),ST([1,3],t(12,45),t(14,20)),ST([1,3],t(15,40),t(18,0))],lunch:[C([1,3],t(12,0),t(12,45),'lunch','Lunch',''),MWL],
+      split:[{d:2,s:t(14,20),e:t(18,0)}],
+      notes:['Tue/Thu: English 9:35–10:55, LRC study 11:00–12:00, lunch, study 12:45–2:20, chemistry 2:20–3:40, then study till 6.','Mon/Wed: LRC study 10:15–11:00, math, lunch; Monday the lab to 5:20, Wednesday study till 6 or work.','Friday: 15B, then the work window.']},
+    '9':{blocks:SQ.concat([SAID,C([3],t(11,10),t(14,5),'sci','CHEM 152L lab','Fremland · MS-401 · #50699'),AL1]),study:[ST([0,2],t(10,15),t(11,0)),ST([0,2],t(15,45),t(18,0)),ST([1],t(11,0),t(12,0)),ST([3],t(14,50),t(18,0))],lunch:[MWL,C([1],t(12,0),t(12,45),'lunch','Lunch',''),C([3],t(14,5),t(14,50),'lunch','Lunch','')],
+      split:[{d:1,s:t(12,45),e:t(18,0)}],
+      notes:['Tuesday: English 9:35–10:55, LRC study 11:00–12:00, lunch, then study till 6 or work.','Thursday: English, the lab 11:10–2:05, lunch, LRC study till 6.','Mon/Wed: math, Saidane’s chemistry, study till 6. Friday: 15B, then the work window.']}
+  };
+  ALF['1b']=Object.assign({},ALF['1'],{study:[],notes:['Tue/Thu: English 9:35–10:55, chemistry 11:10–12:30, lunch, then drawn two ways: study till 6, or work.','Mon/Wed: no study before class; math at 11:10, lunch at the Commons; Monday the lab to 5:20, Wednesday study till 6 or work.','Friday: 15B 11:10–2:20, then the work window.']});
+  ALF['9b']=Object.assign({},ALF['9'],{study:ALF['9'].study.filter(function(x){return !(x.s===t(10,15));}),notes:['Tuesday: English 9:35–10:55, LRC study 11:00–12:00, lunch, then study till 6 or work.','Thursday: English, the lab 11:10–2:05, lunch, LRC study till 6.','Mon/Wed: no study before class; math, Saidane’s chemistry, study till 6. Friday: 15B, then the work window.']});
+
+  Object.keys(ALF).forEach(function(k){ var a=ALF[k];
+    var sh0=shapes.filter(function(x){return x.key===k;})[0]; var d0=sh0.desc.replace(/,? ?Güido’s 5:30 section|,? ?Güido at 3:55/,'');
+    a.desc=d0.replace(/[.;]?$/,'')+'. Alfonsi’s honors English Tue/Thu 9:35 makes those mornings a 7:30 wake.';
+    a.jp={campus:[DOHR],study:a.study.concat(a.split.filter(function(x){return x.d===1||x.d===3;}).map(function(x){return ST([x.d],x.s,x.e);})),split:a.split.filter(function(x){return x.d!==1&&x.d!==3;}),note:'Japanese: JAPN 101 Tue/Thu 7:05–8:30 PM on Zoom (Dohr, #51573), from home. Tue/Thu stop being work days.'};
+  });
+  var ALF_ON=false; try{ALF_ON=localStorage.getItem('schedAlf')==='1';}catch(e){}
+  var JAPN_ON=false; try{JAPN_ON=localStorage.getItem('schedJapn')==='1';}catch(e){}
+  shapes.forEach(function(sh){ sh.base=sh.blocks; sh.baseStudy=sh.study; sh.baseNotes=sh.notes; sh.baseLunch=sh.lunch; sh.baseSplit=sh.split; sh.baseEnglish=sh.english; sh.baseDesc=sh.desc; });
+  var PICK=0; try{var v=localStorage.getItem('schedPick27'); if(v!==null&&shapes[+v]) PICK=+v;}catch(e){}
+  function render(){
+  shapes.forEach(function(sh){ var a=ALF_ON?ALF[sh.key]:null; var j=(a&&a.jp)?a.jp:JP[sh.key]; sh.jp=j;
+    sh.blocks=(a?a.blocks:sh.base).concat(JAPN_ON&&j.campus?j.campus:[]); sh.study=(JAPN_ON&&j.study)?j.study:(a?a.study:sh.baseStudy); sh.lunch=a?a.lunch:sh.baseLunch; sh.split=(JAPN_ON&&j.split)?j.split:(a?a.split:sh.baseSplit);
+    sh.desc=(a&&a.desc)?a.desc:sh.baseDesc;
+    sh.english=a?'Alfonsi, TuTh 9:35 (honors)':sh.baseEnglish;
+    sh.notes=(a?a.notes:(ALF_ON?sh.baseNotes.concat(['Alfonsi\u2019s section does not fit this plan: her Tue/Thu 9:35 lands on Huynh\u2019s 8:35–11:00 math, so English stays with Güido.']):sh.baseNotes)).concat(JAPN_ON?[j.note]:[]); });
+
+  // ---- fill each week from the rules ----
+  shapes.forEach(function(sh){
+    var all=sh.blocks.concat(sh.study);
+    var altMin=0, firstDep=null, fits=0, latestHome=0, studyMin=0, classMin=0, driveMin=0, wedClash=false;
+    sh.days=[];
+    for(var d=0;d<7;d++){
+      var cls=sh.blocks.filter(function(b){return b.d.indexOf(d)>=0;});
+      var st=sh.study.filter(function(b){return b.d.indexOf(d)>=0;});
+      cls.forEach(function(b){classMin+=b.e-b.s;});
+      st.forEach(function(b){studyMin+=b.e-b.s;});
+      st=st.concat((sh.lunch||[]).filter(function(b){return b.d.indexOf(d)>=0;}));
+      if(d===2) cls.concat(st).forEach(function(b){ if(b.s<t(18,0)&&b.e>t(16,30)) wedClash=true; });
+      var day={d:d,items:[],campus:cls.length+st.length>0};
+      cls.concat(st).forEach(function(b){day.items.push({s:b.s,e:b.e,c:b.c,l:b.l,sub:b.sub});});
+      if(day.campus){
+        var start=Math.min.apply(null,cls.concat(st).map(function(b){return b.s;}));
+        var di=driveIn(start); day.dep=di.dep;
+        if(firstDep===null||di.dep<firstDep) firstDep=di.dep;
+        day.items.push({s:di.dep,e:di.dep+di.len,c:'drive',l:'Drive',sub:di.len+' min · '+BAND[di.band]});
+        driveMin+=di.len;
+        var leave=Math.max.apply(null,cls.concat(st).map(function(b){return b.e;}));
+        var sp=(sh.split||[]).filter(function(x){return x.d===d;})[0];
+        if(sp){
+          var o1=driveOut(sp.e); // left: study then home (dimmed when it is only where the study moves)
+          var ss=sp.s+(sp.meal||0); if(sp.meal) day.items.push({s:sp.s,e:ss,c:'lunch',l:'Lunch',sub:'',half:'L',opt:sp.opt});
+          day.items.push({s:ss,e:sp.e,c:'study',l:sp.opt?'Study Alt':'Study',sub:'LRC',half:'L',opt:sp.opt});
+          day.items.push({s:sp.e,e:sp.e+o1.home,c:'drive',l:'Drive',sub:o1.home+' min',half:'L',opt:sp.opt});
+          var o2=driveOut(leave), arr=leave+o2.work;
+          day.items.push({s:leave,e:arr,c:'drive',l:'Drive',sub:'≈'+o2.work+' min',half:'R'});
+          day.items.push({s:arr,e:CLOSE[d],c:'work',l:'Work window',sub:'any 5 h · '+ap(arr)+' – '+ap(CLOSE[d]),half:'R'});
+          day.items.push({s:CLOSE[d],e:CLOSE[d]+WORK_HOME,c:'drive',l:'Drive',sub:WORK_HOME+' min',half:'R'});
+          if(!sp.opt){ studyMin+=sp.e-ss; driveMin+=o1.home; latestHome=Math.max(latestHome,sp.e+o1.home); }
+          else { altMin+=sp.e-ss; driveMin+=o2.home; latestHome=Math.max(latestHome,leave+o2.home); }
+          day.head=sp.opt?'work window · or Study Alt':'study till '+hm(sp.e)+' or work'; day.fits=true; fits++;
+          day.homeA=sp.e+o1.home; day.homeB=Math.min(arr+300,CLOSE[d])+WORK_HOME;
+        } else {
+          var o=driveOut(leave), arrive=Math.max(leave+o.work,OPEN);
+          day.fits=(arrive+WORKLEN<=CLOSE[d]);
+          day.homeA=day.fits?Math.min(leave+o.home+300,CLOSE[d])+WORK_HOME:leave+o.home;
+          driveMin+=o.home;
+          latestHome=Math.max(latestHome,leave+o.home);
+          if(day.fits){
+            fits++;
+            day.items.push({s:leave,e:leave+o.home,c:'drive',l:'Drive',sub:'home '+o.home+' · work ≈'+o.work+' min'});
+            day.items.push({s:leave+o.home,e:CLOSE[d],c:'work',l:'Work window',sub:'any 5 h · '+ap(leave+o.home)+' – '+ap(CLOSE[d])});
+            day.items.push({s:CLOSE[d],e:CLOSE[d]+WORK_HOME,c:'drive',l:'Drive',sub:WORK_HOME+' min'});
+            day.head='home '+hm(leave+o.home)+' · work window';
+          } else {
+            day.items.push({s:leave,e:leave+o.home,c:'drive',l:'Drive',sub:o.home+' min · '+BAND[o.band]});
+            day.head='home '+hm(leave+o.home);
+          }
+        }
+      } else {
+        fits++; day.fits=true; day.dep=OPEN-WORK_HOME; day.homeA=OPEN+300+WORK_HOME;
+        day.items.push({s:OPEN-WORK_HOME,e:OPEN,c:'drive',l:'Drive',sub:WORK_HOME+' min'});
+        day.items.push({s:OPEN,e:CLOSE[d],c:'work',l:'Work window',sub:'any 5 h · '+ap(OPEN)+' – '+ap(CLOSE[d])});
+        day.items.push({s:CLOSE[d],e:CLOSE[d]+WORK_HOME,c:'drive',l:'Drive',sub:WORK_HOME+' min'});
+        day.head=d<5?'no class · work window':'work window';
+      }
+      sh.days.push(day);
+    }
+    // wake: 1 h before the earliest departure, on the half hour; same every day; 8 h of sleep before it
+    var w=firstDep-60;
+    sh.wake=w; sh.sleep=w-480; sh.start=Math.min(t(7,0),Math.floor(w/60)*60);
+    sh.firstDep=firstDep; sh.fits=fits; sh.latestHome=latestHome; sh.studyMin=studyMin; sh.altMin=altMin; sh.classMin=classMin; sh.driveMin=driveMin; sh.wedClash=wedClash;
+    sh.earliest=Math.min.apply(null,sh.blocks.map(function(b){return b.s;}));
+    sh.mornings=0; sh.days.forEach(function(dy){ if(dy.campus){ var s0=Math.min.apply(null,dy.items.filter(function(i){return i.c==='math'||i.c==='sci'||i.c==='engl'||i.c==='japn';}).map(function(i){return i.s;})); if(s0<t(11,0)) sh.mornings++; } });
+    sh.workMin=0; sh.thuSun=0; sh.days.forEach(function(dy){ dy.items.forEach(function(i){ if(i.c==='work'){ sh.workMin+=i.e-i.s; if(dy.d>=3) sh.thuSun+=i.e-i.s; } }); });
+    sh.campusDays=sh.days.filter(function(dy){return dy.campus;}).length;
+    if(JAPN_ON&&sh.jp.home) sh.jp.home.forEach(function(b){ b.d.forEach(function(d){ sh.days[d].items.push({s:b.s,e:b.e,c:'japn',l:b.l,sub:b.sub,home:true}); sh.classMin+=b.e-b.s; }); });
+    sh.wk=sh.days.map(function(dy){ return (sh.dayWake&&dy.campus&&dy.dep!==undefined)?Math.max(w,dy.dep-60):(sh.dayWake?Math.max(w,t(8,30)):w); });
+    sh.freeMin=0; sh.freeMax=0; sh.days.forEach(function(dy){ var wd=sh.wk[dy.d], nx=sh.wk[(dy.d+1)%7], bed=nx+960, mo=Math.max(0,dy.dep-wd-60), hm0=0; dy.items.forEach(function(i){ if(i.home) hm0+=i.e-i.s; }); dy.freeA=dy.campus?bed-dy.homeA+mo-hm0:900-300-2*WORK_HOME-hm0; dy.freeB=(dy.homeB!==undefined)?bed-dy.homeB+mo-hm0:null; var a=dy.freeA, b=dy.freeB===null?a:dy.freeB; sh.freeMin+=Math.min(a,b); sh.freeMax+=Math.max(a,b); });
+    sh.days.forEach(function(dy){
+      var wd=sh.wk[dy.d], nx=sh.wk[(dy.d+1)%7];
+      dy.items.push({s:nx-480,e:nx,c:'sleep',l:'Sleep',sub:ap(nx-480)+' – '+ap(nx)+' · 8 h'}); // drawn to the column's end; the rest shows at the top
+      if(wd>sh.start) dy.items.push({s:sh.start,e:wd,c:'sleep',l:'',sub:''});
+      dy.items.push({s:wd,e:(dy.dep!==undefined&&dy.dep<wd+60)?dy.dep:wd+60,c:'wake',l:'Wake up · '+hm(wd),sub:'get ready · 1 h'}); // wake up + get ready, 1 h, not free time
+    });
+  });
+
+
+  var CAMPUS={math:1,sci:1,engl:1,study:1,lunch:1,japn:1};
+  function span(dy){ var c=dy.items.filter(function(it){return CAMPUS[it.c]&&!it.opt&&!it.home;}); if(!c.length) return null; return {s:Math.min.apply(null,c.map(function(x){return x.s;})),e:Math.max.apply(null,c.map(function(x){return x.e;}))}; }
+  var HEATN=[]; for(var hd0=0;hd0<7;hd0++){ var row=[]; for(var m0=0;m0<1440;m0+=15){ var n=0; shapes.forEach(function(sh){ var sp=span(sh.days[hd0]); if(sp&&sp.s<=m0&&sp.e>m0) n++; }); row.push(n);} HEATN.push(row); }
+  function heatBg(n){ return 'rgba(214,58,48,'+(0.04+0.30*n/7).toFixed(2)+')'; }
+  var HEAT=false; try{HEAT=localStorage.getItem('schedHeat')==='1';}catch(e){}
+
+  // ---- drawing ----
+  var colors={math:'var(--math)',engl:'var(--engl)',sci:'var(--sci)',study:'var(--study)',lunch:'var(--lunch)',japn:'var(--japn)',drive:'var(--drive)',sleep:'var(--sleep)',wake:'var(--wake)'};
+  function rel(sh,m){var r=m-sh.start; while(r<0) r+=1440; while(r>1440) r-=1440; return r;}
+
+  var minis=document.getElementById('minis'), pick=document.getElementById('pick'), board=document.getElementById('board');
+  minis.textContent=''; pick.textContent='';
+
+  shapes.forEach(function(sh,i){
+    var b=document.createElement('button'); b.type='button'; b.className='mini'; b.id='mini-'+sh.key; b.setAttribute('aria-pressed','false');
+    var tt=document.createElement('div'); tt.className='t'; tt.textContent=sh.name; b.appendChild(tt);
+    var g=document.createElement('div'); g.className='grid';
+    var S=t(6,0), E=t(22,30);
+    sh.days.forEach(function(dy){
+      var c=document.createElement('div'); c.className='c';
+      dy.items.forEach(function(it){
+        if(it.c==='sleep'||it.c==='wake') return;
+        var s=Math.max(it.s,S), e=Math.min(it.e,E); if(e<=s) return;
+        var x=document.createElement('div'); x.className='b'+(it.c==='work'?' h':'')+(it.half?' '+it.half:''); if(it.opt) x.style.opacity='.4';
+        if(it.c!=='work') x.style.background=colors[it.c];
+        x.style.top=((s-S)/(E-S)*100)+'%'; x.style.height=((e-s)/(E-S)*100)+'%'; c.appendChild(x);
+      });
+      g.appendChild(c);
+    });
+    b.appendChild(g);
+    var m=document.createElement('div'); m.className='m';
+    m.innerHTML='wake <b>'+hm(sh.wake)+'</b> · work fits <b>'+sh.fits+' / 7</b><br>study <b>'+studyTxt(sh)+'</b><br>free <b>'+(sh.freeMin===sh.freeMax?(sh.freeMin/60).toFixed(1)+' h':(sh.freeMin/60).toFixed(1)+' – '+(sh.freeMax/60).toFixed(1)+' h')+'</b>';
+    b.appendChild(m);
+    b.addEventListener('click',function(){show(i);});
+    minis.appendChild(b);
+    var p=document.createElement('button'); p.type='button'; p.id='pick-'+sh.key; p.textContent=sh.short; p.setAttribute('aria-pressed','false');
+    p.addEventListener('click',function(){show(i);}); pick.appendChild(p);
+  });
+
+
+  var DI=['M','Tu','W','Th','F','Sa','Su'];
+  function trafficSection(sh){
+    var kk=(typeof CAMP!=='undefined'&&sh.campus)?CAMP[sh.campus].k:1;
+    function mins(x){return Math.round(x*kk);}
+    var sec=document.createElement('div'); sec.className='traffic';
+    var h=document.createElement('h2'); h.textContent='The freeway on a weekday, by departure time'; sec.appendChild(h);
+    var key=document.createElement('div'); key.className='tkey';
+    [['tg','clear',MIN.tg],['ty','shoulder',MIN.ty],['tr','crush',MIN.tr]].forEach(function(k){var sp=document.createElement('span'); var ii=document.createElement('i'); ii.className=k[0]; sp.appendChild(ii); sp.appendChild(document.createTextNode(k[1]+', ≈'+mins(k[2])+' min')); key.appendChild(sp);});
+    sec.appendChild(key);
+    var outs={}, homes={};
+    sh.days.forEach(function(dy){ if(!dy.campus) return; var sp=span(dy); if(dy.dep!==undefined){(outs[dy.dep]=outs[dy.dep]||[]).push(DI[dy.d]);} if(sp){(homes[sp.e]=homes[sp.e]||[]).push(DI[dy.d]);} });
+    function one(label,fn,marks){
+      var e=document.createElement('p'); e.className='eyebrow'; e.textContent=label; sec.appendChild(e);
+      var b=document.createElement('div'); b.className='tbar';
+      for(var m=0;m<1440;m+=15){var seg=document.createElement('i'); seg.className=fn(m); seg.style.left=(m/1440*100)+'%'; seg.style.width=(15/1440*100+0.08)+'%'; b.appendChild(seg);}
+      sec.appendChild(b);
+      var ax=document.createElement('div'); ax.className='tax';
+      for(var hh=0;hh<=24;hh+=3){var s=document.createElement('span'); var c=hh%24; s.textContent=(c%12===0?12:c%12)+(c<12?'a':'p'); s.style.left=(hh/24*100)+'%'; ax.appendChild(s);}
+      sec.appendChild(ax);
+      var tm=document.createElement('div'); tm.className='tmarks';
+      Object.keys(marks).map(Number).sort(function(a,b){return a-b;}).forEach(function(m){var s=document.createElement('span'); s.textContent=hm(m)+' '+marks[m].join('/'); s.style.left=(m/1440*100)+'%'; tm.appendChild(s);});
+      sec.appendChild(tm);
+    }
+    one('To campus, southbound',south,outs);
+    one('Home, northbound',north,homes);
+    var p=document.createElement('p'); p.className='sub'; p.textContent='Bands are by departure time. Southbound, the wall at Mira Mesa Blvd runs 7:15–9:00 and she reaches it about 25 minutes after leaving San Marcos. Northbound, the jam runs from the 163 merge up through Mira Mesa 3:00–6:00 and she reaches it about 15 minutes after leaving campus, so a 6:00 departure lands on the tail and 6:15 clears it.'; if(sh.campus==='Miramar') p.textContent='Bands are by departure time. Southbound, the wall at Mira Mesa Blvd runs 7:15–9:00, right where Miramar sits.'; sec.appendChild(p);
+    return sec;
+  }
+
+  function show(i){
+    var sh=shapes[i];
+    shapes.forEach(function(s,j){
+      document.getElementById('mini-'+s.key).setAttribute('aria-pressed',j===i?'true':'false');
+      document.getElementById('pick-'+s.key).setAttribute('aria-pressed',j===i?'true':'false');
+      var th=document.getElementById('th-'+s.key); if(th) th.className=(j===i?'on':'');
+    });
+    PICK=i; try{localStorage.setItem('schedPick27',String(i));}catch(e){}
+    board.textContent=''; board.style.setProperty('--hour',H+'px');
+    var hd=document.createElement('header');
+    var top=document.createElement('div'); top.className='top';
+    var h3=document.createElement('h3'); h3.textContent=sh.name; top.appendChild(h3);
+    var hb=document.createElement('button'); hb.type='button'; hb.className='heatbtn'; hb.textContent='Heat map'; hb.setAttribute('aria-pressed',HEAT?'true':'false');
+    hb.addEventListener('click',function(){ HEAT=!HEAT; try{localStorage.setItem('schedHeat',HEAT?'1':'0');}catch(e){} show(i); });
+    var ctl=document.createElement('div'); ctl.className='ctl';
+    var rg=document.createElement('input'); rg.type='range'; rg.min='24'; rg.max='140'; rg.step='1'; rg.value=String(H); rg.className='zoom'; rg.setAttribute('aria-label','Calendar height');
+    rg.addEventListener('input',function(){ H=+rg.value; board.style.setProperty('--hour',H+'px'); try{localStorage.setItem('schedHour',String(H));}catch(e){} });
+    var jb=document.createElement('button'); jb.type='button'; jb.className='heatbtn jpbtn'; jb.textContent='Japanese'; jb.setAttribute('aria-pressed',JAPN_ON?'true':'false');
+    jb.addEventListener('click',function(){ JAPN_ON=!JAPN_ON; try{localStorage.setItem('schedJapn',JAPN_ON?'1':'0');}catch(e){} render(); });
+    var ab=document.createElement('button'); ab.type='button'; ab.className='heatbtn jpbtn'; ab.textContent='Alfonsi'; ab.setAttribute('aria-pressed',ALF_ON?'true':'false');
+    ab.addEventListener('click',function(){ ALF_ON=!ALF_ON; try{localStorage.setItem('schedAlf',ALF_ON?'1':'0');}catch(e){} render(); });
+    ctl.appendChild(rg); ctl.appendChild(ab); ctl.appendChild(jb); ctl.appendChild(hb); top.appendChild(ctl); hd.appendChild(top);
+    var ds=document.createElement('p'); ds.className='sub'; ds.textContent=sh.desc; hd.appendChild(ds);
+    var facts=document.createElement('div'); facts.className='facts';
+    [[sh.fits+' / 7','work days available'],
+     ['≈'+Math.round(sh.workMin/60)+' h','total work window'],
+     [dur(sh.thuSun),'Thu–Sun work window'],
+     [ap(sh.wake),'wake up'],
+     [ap(sh.firstDep),'leave home'],
+     [ap(sh.sleep),'go to bed'],
+     [dur(sh.classMin),'in class'],
+     [studyTxt(sh),'study, LRC'],
+     ['≈'+dur(sh.driveMin),'commute time'],
+     [(sh.freeMin===sh.freeMax?(sh.freeMin/60).toFixed(1)+' h':(sh.freeMin/60).toFixed(1)+' – '+(sh.freeMax/60).toFixed(1)+' h'),'free time a week','free']].forEach(function(f){
+      var x=document.createElement('div'); x.className='fact'+(f[2]?' '+f[2]:''); var b=document.createElement('b'); b.textContent=f[0]; var s=document.createElement('span'); s.textContent=f[1]; x.appendChild(b); x.appendChild(s); facts.appendChild(x);
+    });
+    hd.appendChild(facts);
+    if(HEAT){ var hk=document.createElement('div'); hk.className='hkey';
+      var so=document.createElement('span'); var si=document.createElement('i'); si.style.background='rgba(214,58,48,.8)'; so.appendChild(si); so.appendChild(document.createTextNode('on campus, this plan')); hk.appendChild(so);
+      for(var kn=1;kn<=6;kn++){ var sp=document.createElement('span'); var ki=document.createElement('i'); ki.style.background=heatBg(kn); sp.appendChild(ki); sp.appendChild(document.createTextNode(kn+(kn===6?' of 6 plans':''))); hk.appendChild(sp); }
+      hd.appendChild(hk); }
+    board.appendChild(hd);
+    if(sh.strip){var st=document.createElement('div'); st.className='strip'; var sb=document.createElement('b'); sb.textContent=sh.strip.t; st.appendChild(sb); var rr=rmpFor(sh.strip.t); st.appendChild(document.createTextNode(sh.strip.d+(rr?' · '+rr:''))); board.appendChild(st);}
+    var sc=document.createElement('div'); sc.className='scroll'; var wk=document.createElement('div'); wk.className='week'; sc.appendChild(wk); board.appendChild(sc);
+    wk.appendChild(document.createElement('div'));
+    sh.days.forEach(function(dy){var h=document.createElement('div'); h.className='dayhead'; h.textContent=DAYS[dy.d]; var sm=document.createElement('small'); sm.textContent=dy.head; h.appendChild(sm); wk.appendChild(h);});
+    var ax=document.createElement('div'); ax.className='axis'; ax.style.height=V(24);
+    for(var hh=0;hh<=24;hh++){var s=document.createElement('span'); var clock=(sh.start/60+hh)%24; s.textContent=(clock%12===0?12:clock%12)+(clock<12?' AM':' PM'); s.style.top=V(hh); ax.appendChild(s); var tk=document.createElement('i'); tk.className='tick'; tk.style.top=V(hh,-1); ax.appendChild(tk);}
+    var strip=document.createElement('div'); strip.className='tstrip';
+    for(var mm=0;mm<1440;mm+=15){var seg=document.createElement('i'); seg.className=traffic((sh.start+mm)%1440); seg.style.top=V(mm/60); seg.style.height=V(0.25); strip.appendChild(seg);}
+    ax.appendChild(strip); wk.appendChild(ax);
+    sh.days.forEach(function(dy){
+      var col=document.createElement('div'); col.className='col'; col.style.height=V(24);
+      if(HEAT){
+        var row=HEATN[dy.d], m=0;
+        while(m<96){ var n=row[m], e=m; while(e<96&&row[e]===n) e++;
+          if(n>0){ var a0=rel(sh,m*15), b0=a0+(e-m)*15; var hz=document.createElement('div'); hz.className='heat'; hz.style.top=V(a0/60); hz.style.height=V((b0-a0)/60); hz.style.background=heatBg(n); col.appendChild(hz); }
+          m=e; }
+        var sp1=span(dy);
+        if(sp1){ var a1=rel(sh,sp1.s), b1=a1+(sp1.e-sp1.s); var ol=document.createElement('div'); ol.className='hplan';
+          ol.style.top=V(a1/60,1); ol.style.height=V((b1-a1)/60,-2);
+          var ob=document.createElement('b'); ob.textContent='On campus'; ol.appendChild(ob);
+          var os=document.createElement('small'); os.textContent=hm(sp1.s)+'–'+hm(sp1.e)+' · '+dur(sp1.e-sp1.s); ol.appendChild(os); col.appendChild(ol); }
+        wk.appendChild(col); return;
+      }
+      var items=dy.items.map(function(it){var a=rel(sh,it.s); var b=a+(it.e-it.s); if(b>1440) b=1440; return {it:it,a:a,b:b};}).sort(function(x,y){return x.a-y.a;});
+      items.forEach(function(o,k){
+        var it=o.it, a=o.a, b=o.b;
+        var nx=null; for(var q=k+1;q<items.length;q++){ var n=items[q]; if(!n.it.half||!it.half||n.it.half===it.half){nx=n;break;} }
+        if(nx&&nx.a>=b&&nx.a-b<=15) b=nx.a;
+        var el=document.createElement('div'); el.className='blk '+it.c+(it.half?' half-'+it.half:'')+(it.e-it.s<=20?' short':'')+(it.opt?' opt':'');
+        el.style.top=V(a/60,2); el.style.height=V((b-a)/60,-4);
+        if(it.l){var bb=document.createElement('b'); bb.textContent=it.l; el.appendChild(bb);}
+        if(it.c==='math'||it.c==='sci'||it.c==='engl'||it.c==='japn'){var tm=document.createElement('small'); tm.textContent=hm(it.s)+'–'+hm(it.e); el.appendChild(tm);}
+        var sub=it.sub;
+        if(it.c==='drive') sub='leave '+hm(it.s)+(sub?' · '+sub:'');
+        if(it.c==='study'||it.c==='lunch'){var dm=it.e-it.s; sub=(sub?sub+' · ':'')+dur(dm);}
+        if(it.c==='math'||it.c==='sci'||it.c==='engl'||it.c==='japn'){var rr=rmpFor(it.sub); if(rr) sub=sub+' · '+rr;}
+        if(sub){var sm=document.createElement('small'); sm.textContent=sub; el.appendChild(sm);}
+        if(it.c==='math'||it.c==='sci'||it.c==='engl'){var pk=profFor(it.sub); if(pk){ el.setAttribute('data-prof',pk); el.setAttribute('data-course',it.l.replace(' lab','')); el.setAttribute('data-where',it.sub.split(' · ').slice(1).join(' · ')+' · '+hm(it.s)+'–'+hm(it.e)); el.setAttribute('aria-label',it.l+', '+PROF[pk].name+', tap for the teacher'); }}
+        col.appendChild(el);
+      });
+      wk.appendChild(col);
+    });
+    if(!HEAT){ var fl=document.createElement('div'); fl.className='freehead'; fl.textContent='Free'; wk.appendChild(fl);
+      sh.days.forEach(function(dy){ var fc=document.createElement('div'); fc.className='freecell';
+        var lo=dy.freeB===null?dy.freeA:Math.min(dy.freeA,dy.freeB), hi=dy.freeB===null?dy.freeA:Math.max(dy.freeA,dy.freeB);
+        var fb=document.createElement('b'); fb.textContent=(lo===hi?(lo/60).toFixed(1):(lo/60).toFixed(1)+' – '+(hi/60).toFixed(1))+' h'; fc.appendChild(fb);
+        wk.appendChild(fc); }); }
+    var nt=document.createElement('div'); nt.className='notes'; var ul=document.createElement('ul');
+    sh.notes.forEach(function(n){var li=document.createElement('li'); li.textContent=n; ul.appendChild(li);});
+    nt.appendChild(ul); board.appendChild(nt);
+    board.appendChild(trafficSection(sh));
+    wireTeachers(board);
+  }
+
+  // ---- comparison table ----
+  var rows=[
+    ['First class',function(s){return ap(s.earliest);},function(s){return s.earliest<t(9,0)?'no':(s.earliest<t(11,0)?'mid':'ok');}],
+    ['Wake up',function(s){return ap(s.wake);},function(s){return s.wake<t(7,0)?'no':(s.wake<t(8,0)?'mid':'ok');}],
+    ['Leave home',function(s){var d=driveIn(s.earliest); return ap(d.dep)+' · '+BAND[d.band];},function(s){var b=driveIn(s.earliest).band; return b==='tr'?'no':(b==='ty'?'mid':'ok');}],
+    ['Mornings before 11',function(s){return s.mornings+' a week';},function(s){return s.mornings>=4?'no':(s.mornings>0?'mid':'ok');}],
+    ['Days on campus',function(s){return s.campusDays;},null],
+    ['Work days available',function(s){return s.fits+' / 7';},function(s){return s.fits>=6?'ok':(s.fits>=5?'mid':'no');}],
+    ['Study, LRC',function(s){return studyTxt(s)+' a week';},function(s){return s.studyMin>=360?'ok':(s.studyMin>=240?'mid':'no');}],
+    ['Math pair',function(s){return s.math;},null],
+    ['Chemistry',function(s){return s.chem;},null],
+    ['Chemistry teacher',function(s){return chemProf(s,'CHEM 152');},null],
+    ['Lab teacher',function(s){return chemProf(s,'CHEM 152L lab');},null],
+    ['English',function(s){return s.english;},function(s){return /^(Güido|Alfonsi)/.test(s.english)?'ok':'mid';}],
+    ['Math seats',function(s){return s.seats;},null]
+  ];
+  function chemProf(s,lbl){ var b=s.blocks.filter(function(x){return x.l===lbl;})[0]; if(!b) return '—'; var k=profFor(b.sub); if(!k) return 'not listed yet'; var p=PROF[k], n=p.name.split(' ').slice(-1)[0]; if(p.overall==null) return n+' · no Mesa ratings'; var r=n+' '+p.overall.toFixed(1)+' ★ ('+p.ratings+')'; if(p.course1&&p.course1.q!=null&&/^CHEM 152/.test(p.course1.label)) r+=' · its '+p.course1.label.replace(' only','').replace(' lecture','')+' reviews '+p.course1.q.toFixed(1)+' ('+p.course1.n+')'; return r; }
+  var cmp=document.getElementById('cmp'); cmp.textContent='';
+  var tr=document.createElement('tr'); tr.appendChild(document.createElement('th'));
+  shapes.forEach(function(s){var th=document.createElement('th'); th.id='th-'+s.key; th.textContent=s.name; tr.appendChild(th);}); cmp.appendChild(tr);
+  rows.forEach(function(r){
+    var tr=document.createElement('tr'); var td=document.createElement('td'); td.textContent=r[0]; tr.appendChild(td);
+    shapes.forEach(function(s){var c=document.createElement('td'); c.textContent=r[1](s); if(r[2]) c.className=r[2](s); tr.appendChild(c);});
+    cmp.appendChild(tr);
+  });
+  show(PICK);
+  }
+  render();
+})();
+</script>
+
+</html>
