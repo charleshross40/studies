@@ -649,9 +649,9 @@ var PROF={
       Object.keys(marks).map(Number).sort(function(a,b){return a-b;}).forEach(function(m){var s=document.createElement('span'); s.textContent=hm(m)+' '+marks[m].join('/'); s.style.left=(m/1440*100)+'%'; tm.appendChild(s);});
       sec.appendChild(tm);
     }
-    one('To campus, southbound',south,outs);
-    one('Home, northbound',north,homes);
-    var p=document.createElement('p'); p.className='sub'; p.textContent='Bands are by departure time. Southbound, the slow stretch runs 7:15–9:00, about 25 minutes into the drive. Northbound, the jam runs 3:00–6:00, about 15 minutes after leaving campus, so a 6:00 departure lands on the tail and 6:15 clears it.'; if(sh.campus==='Miramar') p.textContent='Bands are by departure time. Southbound, the slow stretch runs 7:15–9:00, right where Miramar sits.'; sec.appendChild(p);
+    one('To campus',south,outs);
+    one('Home',north,homes);
+    var p=document.createElement('p'); p.className='sub'; p.textContent='Bands are by departure time. To campus, the slow stretch runs 7:15–9:00, about 25 minutes into the drive. Going home, the jam runs 3:00–6:00, about 15 minutes after leaving campus, so a 6:00 departure lands on the tail and 6:15 clears it.'; if(sh.campus==='Miramar') p.textContent='Bands are by departure time. To campus, the slow stretch runs 7:15–9:00, right where Miramar sits.'; sec.appendChild(p);
     return sec;
   }
 
