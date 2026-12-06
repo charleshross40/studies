@@ -163,7 +163,7 @@ body.cd-lock{overflow:hidden}
   <div class="ctl"><div class="view" id="years" role="group" aria-label="Plan"><button type="button" id="p4" aria-pressed="true">4 years</button><button type="button" id="p3" aria-pressed="false">3 years</button></div>
   <div class="view" role="group" aria-label="Transfer to"><button type="button" id="s-ucsd" aria-pressed="true">UCSD BioE</button><button type="button" id="s-sdsu" aria-pressed="false">SDSU EE</button><button type="button" id="pe" aria-pressed="false">EE only</button></div>
   <div class="view" role="group" aria-label="Show courses as"><button type="button" id="v-code" aria-pressed="true">Course code</button><button type="button" id="v-name" aria-pressed="false">Name</button></div>
-  <div class="zoom"><button type="button" id="z-out" aria-label="Zoom out">−</button><input type="range" id="zoom" min="10" max="250" step="1" value="100" aria-label="Zoom"><button type="button" id="z-in" aria-label="Zoom in">+</button><output id="zoomv">100%</output><button type="button" id="z-fit">Whole tree</button><button type="button" id="z-1">100%</button></div></div>
+  <div class="zoom"><button type="button" id="z-out" aria-label="Zoom out">−</button><input type="range" id="zoom" min="10" max="250" step="1" value="100" aria-label="Zoom"><button type="button" id="z-in" aria-label="Zoom in">+</button><output id="zoomv">100%</output></div></div>
 
   <p class="dmkey"><span><i style="background:#c62828"></i>Filling: 80%+ of seats taken</span><span><i style="background:#c77700"></i>Busy: 50–79% taken</span><span>Mesa, Spring 2027, 104 hours after registration opened (Nov 6, 2026, 3:29 PM). Tap a course for the counts.</span></p>
   <div class="map" id="map">
@@ -566,11 +566,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.classList.conta
   slider.addEventListener('input',()=>setScale(slider.value/100));
   document.getElementById('z-in').onclick=()=>setScale(s*1.2);
   document.getElementById('z-out').onclick=()=>setScale(s/1.2);
-  document.getElementById('z-fit').onclick=()=>{
-    for(let i=0;i<3;i++){ s=Math.max(MIN,Math.min(1,s*(vh()-24)/(tree.offsetHeight*s))); render(); }
-    scrollTo({left:0,top:map.getBoundingClientRect().top+scrollY-8});
-  };
-  document.getElementById('z-1').onclick=()=>setScale(1);
   draw=render; addEventListener('resize',render);
   render();
 })();
