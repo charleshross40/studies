@@ -1,0 +1,289 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SD Biotech Wedges</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --ground:#141821; --panel:#1c222e; --panel2:#242c3b; --line:#323c4e;
+    --ink:#eef1f7; --ink2:#a9b3c5; --mute:#7e8aa0;
+    /* Three CATEGORICAL hues = the three majors. Validated dark-mode: CVD dE 8.2,
+       normal-vision dE 18.4, contrast all >=3:1. */
+    --eng:#f2b04a; --bench:#5fc492; --data:#b48cff;
+    /* Inside bio/chem, a SEQUENTIAL ramp — lightness tracks posting volume, largest
+       lightest. Monotonic; contrast 13.1 / 10.2 / 6.4 / 3.6 against the ground. */
+    --lab:#a8ecc9; --research:#6fd8a4; --mfg:#3fae85; --clin:#217f63;
+    /* AI-risk badge: an ordinal ramp, low -> high. None of these hues names a group,
+       so the badge can't be mistaken for a category. Dark text on all three: 8.9 / 5.9 / 6.8. */
+    --risk1:#7fb7f0; --risk2:#8592a6; --risk3:#e57e7e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--ground);color:var(--ink);
+    font-family:"Public Sans",system-ui,sans-serif;line-height:1.45;padding:1.2rem 1rem 3rem}
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.5rem;
+    line-height:1.15;margin-bottom:.35rem;text-wrap:balance}
+  .sub{color:var(--ink2);font-size:.82rem;margin-bottom:1.1rem}
+  .num{font-variant-numeric:tabular-nums}
+  h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.05rem;margin:1.6rem 0 .6rem}
+  .rule{font-size:.74rem;color:var(--mute);margin:-.4rem 0 .7rem}
+  .rule b{color:var(--ink2)}
+
+  /* donut: labels sit on the chart, so no legend box — identity is carried by the
+     leader line colour plus the label text, never colour alone. */
+  .pie{width:100%;height:auto;display:block;margin:0 auto .3rem}
+  .pv{fill:var(--ink);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:14px}
+  .pn{fill:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.4px}
+  .pc{fill:var(--ink);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px}
+  .pcl{fill:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:1.2px}
+  .capnote{font-size:.74rem;color:var(--mute)}
+
+  /* group cards */
+  .g{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:.9rem 1rem .8rem;margin-bottom:.7rem;border-top:3px solid var(--line)}
+  .g.eng{border-top-color:var(--eng)}      .g.lab{border-top-color:var(--lab)}
+  .g.research{border-top-color:var(--research)} .g.mfg{border-top-color:var(--mfg)}
+  .g.clin{border-top-color:var(--clin)}    .g.data{border-top-color:var(--data)}
+  .g .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+    gap:.35rem .5rem;margin-bottom:.15rem}
+  /* Name stays ink so every card clears contrast; the lane swatch + top border carry
+     the tie back to its wedge in the chart. */
+  .g .name{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.12rem;
+    display:flex;align-items:center;gap:.45rem}
+  .g .name i{width:10px;height:10px;border-radius:3px;flex:none}
+
+  /* AI-risk badge: filled pill, ordinal ramp low->high (see --risk1..3). Fixed height +
+     line-height:1 so the all-caps text sits centred, which it does not with inherited
+     line-height. Wraps to its own line when the card title is too long to share the row. */
+  .ai{display:inline-flex;align-items:center;height:1.4rem;padding:0 .6rem;
+    font-family:"IBM Plex Mono",monospace;font-size:.62rem;font-weight:500;
+    letter-spacing:.05em;line-height:1;border-radius:99px;white-space:nowrap;
+    color:#10141b}
+  .ai.r1{background:var(--risk1)} .ai.r2{background:var(--risk2)} .ai.r3{background:var(--risk3)}
+
+  /* Which degrees the postings in this lane actually name — without it a lane title
+     like "Engineering" could mean any engineering discipline. */
+  .degrees{font-size:.78rem;color:var(--ink2);margin:.15rem 0 .2rem}
+  .degrees b{color:var(--ink);font-weight:600}
+  .degrees span{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--mute)}
+  .gates{font-size:.76rem;color:var(--mute);margin-bottom:.5rem}
+  .gates b{color:var(--ink2)}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;margin-bottom:.55rem}
+  .stat .v{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1rem}
+  .stat .k{font-family:"IBM Plex Mono",monospace;font-size:.6rem;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--mute);line-height:1.35}
+  .row{padding:.45rem 0;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink2)}
+  .row:first-of-type{border-top:none}
+  .row b{color:var(--ink)}
+  .row .rk{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--mute);display:block;margin-bottom:.1rem}
+
+  /* wedge mini-table */
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;min-width:460px;background:var(--panel)}
+  th,td{text-align:left;padding:.5rem .7rem;border-top:1px solid var(--line);font-size:.8rem}
+  thead th{border-top:none;font-family:"IBM Plex Mono",monospace;font-size:.62rem;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  td:first-child{white-space:nowrap}
+  td i.dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:.4rem}
+  td.n{font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink2);white-space:nowrap}
+  tfoot td{color:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:.7rem}
+
+  /* sources */
+  .src{margin-top:1.6rem;border-top:1px solid var(--line);padding-top:.9rem}
+  .src h3{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--mute);font-weight:500;margin-bottom:.5rem}
+  .src ul{list-style:none}
+  .src li{font-size:.74rem;color:var(--mute);padding:.25rem 0;border-top:1px solid var(--line)}
+  .src li:first-child{border-top:none}
+  .src li b{color:var(--ink2);font-weight:600}
+
+  @media (max-width:400px){
+    .g{padding-left:.75rem;padding-right:.75rem}
+    .stats{gap:.4rem .35rem}
+  }
+</style>
+
+<div class="wrap">
+<h1>San Diego BioTech job market</h1>
+<p class="sub">Analyzing the whole SD biotech market (~1,825 active job postings, Aug 27–28
+2026) grouped by the kind of work, with the degrees each lane hires, market share, pay,
+growth, AI risk, and the SDSU/UCSD gate.</p>
+
+<svg class="pie" viewBox="0 36 400 222" role="img" aria-label="Six job lanes as a share of 1,825 San Diego biotech postings: engineering 26%, lab bench 22%, research 18%, manufacturing 16%, clinical and regulatory 13%, bio-data 5%. One card below for each.">
+  <path d="M201.0,84.0 A74,74 0 0 1 273.9,161.6 L244.9,160.2 A45,45 0 0 0 200.6,113.0 Z" fill="var(--eng)"/>
+  <path d="M273.8,163.6 A74,74 0 0 1 210.3,231.3 L206.2,202.6 A45,45 0 0 0 244.9,161.4 Z" fill="var(--lab)"/>
+  <path d="M208.3,231.5 A74,74 0 0 1 138.1,198.5 L162.3,182.6 A45,45 0 0 0 205.0,202.7 Z" fill="var(--research)"/>
+  <path d="M137.0,196.8 A74,74 0 0 1 132.6,127.4 L159.0,139.4 A45,45 0 0 0 161.7,181.6 Z" fill="var(--mfg)"/>
+  <path d="M133.5,125.6 A74,74 0 0 1 176.2,87.9 L185.5,115.4 A45,45 0 0 0 159.5,138.3 Z" fill="var(--clin)"/>
+  <path d="M178.1,87.3 A74,74 0 0 1 199.0,84.0 L199.4,113.0 A45,45 0 0 0 186.7,115.0 Z" fill="var(--data)"/>
+  <line x1="256.1" y1="105.3" x2="262.0" y2="99.8" stroke="var(--eng)" stroke-width="1.5" stroke-linecap="round"/><text x="267.0" y="98.8" text-anchor="start" class="pv">26%</text><text x="267.0" y="110.8" text-anchor="start" class="pn">engineering</text>
+  <line x1="256.1" y1="210.7" x2="262.0" y2="216.2" stroke="var(--lab)" stroke-width="1.5" stroke-linecap="round"/><text x="267.0" y="215.2" text-anchor="start" class="pv">22%</text><text x="267.0" y="227.2" text-anchor="start" class="pn">lab bench</text>
+  <line x1="167.2" y1="227.7" x2="163.8" y2="234.9" stroke="var(--research)" stroke-width="1.5" stroke-linecap="round"/><text x="158.8" y="233.9" text-anchor="end" class="pv">18%</text><text x="158.8" y="245.9" text-anchor="end" class="pn">research</text>
+  <line x1="123.2" y1="162.8" x2="115.2" y2="163.3" stroke="var(--mfg)" stroke-width="1.5" stroke-linecap="round"/><text x="110.2" y="162.3" text-anchor="end" class="pv">16%</text><text x="110.2" y="174.3" text-anchor="end" class="pn">manufacturing</text>
+  <line x1="149.1" y1="100.2" x2="143.8" y2="94.2" stroke="var(--clin)" stroke-width="1.5" stroke-linecap="round"/><text x="138.8" y="93.2" text-anchor="end" class="pv">13%</text><text x="138.8" y="105.2" text-anchor="end" class="pn">clinical + reg.</text>
+  <line x1="188.0" y1="81.9" x2="184.4" y2="59.2" stroke="var(--data)" stroke-width="1.5" stroke-linecap="round"/><text x="179.4" y="58.2" text-anchor="end" class="pv">5%</text><text x="179.4" y="70.2" text-anchor="end" class="pn">bio-data</text>
+  <text x="200" y="156" text-anchor="middle" class="pc">1,825</text>
+  <text x="200" y="173" text-anchor="middle" class="pcl">POSTINGS</text>
+</svg>
+
+<p class="capnote">Engineering wins highest pay · lab bench and research own volume numbers ·
+clinical/regulation is the no-lab door (fed mostly by biology degrees) · bio-data is the
+smallest wedge. The four greens are all bio/chem degrees — 69% of the market between them.</p>
+
+<h2>The six lanes</h2>
+
+<div class="g eng">
+  <div class="head"><span class="name"><i style="background:var(--eng)"></i>Engineering</span><span class="ai r1">AI RISK 1/3 · LOWEST</span></div>
+  <p class="degrees"><span>Degrees hired</span> <b>Electrical</b> · <b>Mechanical</b> · <b>Bioengineering</b> · Chemical engineering · CS/software</p>
+  <div class="gates">Gate: <b>SDSU 2.70</b> for EE and ME (ME adds a C-checklist) · <b>UCSD Bioengineering 3.2 overall / 3.4 screening</b>, direct-admit only · <b>UCSD ECE</b> selective, no GPA published</div>
+  <div class="stats">
+    <div class="stat"><div class="v num">480</div><div class="k">jobs (26%)</div></div>
+    <div class="stat"><div class="v num">$132K</div><div class="k">SD median<br>$70–95K start</div></div>
+    <div class="stat"><div class="v num">+10–15.1%</div><div class="k">SD growth<br>BME · EE · ME</div></div>
+  </div>
+  <div class="row"><span class="rk">The work</span>
+    <b>Medical device engineering, instrumentation and field service, manufacturing engineer</b> — Dexcom, ResMed, Insulet, Illumina. Engineer I/II $70–95K → Engineer III $100–120K → Engineer V $145–175K.</div>
+  <div class="row"><span class="rk">EE · ME · BioE inside it</span>
+    Read posting by posting at the device employers (260 technical postings, Sep 2026), the three names are near-interchangeable: <b>bioengineering is named in 30, EE in 19</b>; only 5 postings take BioE and not EE, 2 the reverse; 77 name no engineering major at all (Dexcom 33 of its 42). Where each is named: EE in hardware and firmware (10 of 14, 3 of 4); BioE and ME in implant mechanics and design (BioE 7 of 13); software, quality and manufacturing take all three. Same pay by role, not by degree.</div>
+  <div class="row"><span class="rk">Where that median comes from</span>
+    <b>EE $132,249 · ME $132,157</b> across <i>all</i> San Diego industries — higher than this lane's own mid rung of $100–120K, because most engineering seats here sit outside biotech. That wider market: RF $138,071 · embedded firmware $139,974 · FPGA $143,139 · test $113,714. Medical device engineer, all levels: $143,220 average.</div>
+  <div class="row"><span class="rk">Why the lowest risk</span>
+    Lowest <i>measured</i> AI usage of the nine occupations tracked (EE 0.059, ME 0.081); FDA clearance runs on human-signed evidence chains; federal projections call automation a demand driver. The counterweight: on <i>theoretical</i> exposure EE scores 0.56 — top 14% of all US occupations.</div>
+</div>
+
+<div class="g lab">
+  <div class="head"><span class="name"><i style="background:var(--lab)"></i>Lab bench</span><span class="ai r2">AI RISK 2/3 · MEDIUM</span></div>
+  <p class="degrees"><span>Degrees hired</span> <b>Biology</b> · <b>Chemistry</b> · Biochemistry · Microbiology · Clinical or medical lab science · Pharmaceutical sciences</p>
+  <div class="gates">Gate: <b>SDSU</b> chem 2.00 · bio 2.80 · <b>UCSD</b> bio open, chem impacted</div>
+  <div class="stats">
+    <div class="stat"><div class="v num">395</div><div class="k">jobs (22%)</div></div>
+    <div class="stat"><div class="v num">$62.7K</div><div class="k">SD median<br>$60K start</div></div>
+    <div class="stat"><div class="v num">+13.6%</div><div class="k">SD growth<br>lab techs</div></div>
+  </div>
+  <div class="row"><span class="rk">The work</span>
+    <b>Lab technician I/II, lab operations associate, QC and QA associate, quality control analyst, bioanalytical scientist</b> — Crinetics, Helix, Illumina, Thermo Fisher, BioAgilytix, Vertex. Execution and testing rather than discovery. Largest single lane after engineering.</div>
+  <div class="row"><span class="rk">The ladder</span>
+    Lab tech $60–94K, senior and lead $80–100K. QC entry $60K → Scientist I $99K → Manager $160K — a posted median near $80K, above the <b>$62,730</b> state occupational median for biological technicians. The tile shows the state figure; the posted one covers the QC half only. Often advertised as the stepping stone into a research associate seat.</div>
+  <div class="row"><span class="rk">Why the middle</span>
+    Biological technicians are the most consistently low-exposure occupation of the nine — lowest on the Felten index, lowest human-rated theoretical score (0.27), bottom 31% on Copilot applicability. Regulated release requires human sign-off by law, and automated labs failed commercially on physics, not economics.</div>
+</div>
+
+<div class="g research">
+  <div class="head"><span class="name"><i style="background:var(--research)"></i>Research</span><span class="ai r2">AI RISK 2/3 · MEDIUM</span></div>
+  <p class="degrees"><span>Degrees hired</span> <b>Biology</b> · <b>Biochemistry</b> · Molecular biology · Cell biology · Chemistry · Bioengineering</p>
+  <div class="gates">Gate: <b>SDSU</b> chem 2.00 · bio 2.80 · <b>UCSD</b> bio open, chem impacted</div>
+  <div class="stats">
+    <div class="stat"><div class="v num">325</div><div class="k">jobs (18%)</div></div>
+    <div class="stat"><div class="v num">$66K</div><div class="k">survey median<br>$54K start</div></div>
+    <div class="stat"><div class="v num">+12.3–13.6%</div><div class="k">SD growth<br>chem · bio</div></div>
+  </div>
+  <div class="row"><span class="rk">The work</span>
+    <b>Research associate I/II, senior research associate, associate biologist</b> — assay development, cell biology, immunology. Startups like Crinetics, Cellanome, HAYA and Zafrens; plus Vertex, Lilly, Illumina and Avidity, now a Novartis subsidiary. Discovery work, and the seat the lab bench lane feeds into.</div>
+  <div class="row"><span class="rk">The ladder, with a caveat</span>
+    $54K junior → $90K research associate → $114K senior in postings. Read the middle optimistically: independent surveys put a San Diego RA at <b>$66,206</b> and <b>$72,741</b>, so treat $66–90K as the real band. Senior holds up — an independent median of $110,405 against the posted $114K.</div>
+  <div class="row"><span class="rk">The catch</span>
+    Leading this work needs graduate school: <b>67–72%</b> of chemistry and biochemistry graduates go, 64% of biology. And biology carries <b>51% underemployment</b> at bachelor's level, against 42–43% for chemistry and 16–21% for engineering and CS.</div>
+  <div class="row"><span class="rk">Why the middle</span>
+    Chemistry has the lowest theoretical exposure score of all nine (0.38) but the <b>highest observed AI usage of the lab group</b> (0.261, top 11%) — safe on paper, most-used in practice. AI protein-design startups are hiring more bench scientists, not fewer.</div>
+</div>
+
+<div class="g mfg">
+  <div class="head"><span class="name"><i style="background:var(--mfg)"></i>Manufacturing</span><span class="ai r2">AI RISK 2/3 · MEDIUM</span></div>
+  <p class="degrees"><span>Degrees hired</span> <b>Biology</b> · <b>Biochemistry</b> for associate roles · <b>Chemical</b>, <b>mechanical</b> or biomedical engineering for the engineer track</p>
+  <div class="gates">Gate: <b>SDSU</b> chem 2.00 · bio 2.80 · <b>UCSD</b> bio open, chem impacted · engineer track adds <b>ME/ChemE 2.70</b></div>
+  <div class="stats">
+    <div class="stat"><div class="v num">300</div><div class="k">jobs (16%)</div></div>
+    <div class="stat"><div class="v num">$70–95K</div><div class="k">biotech mid<br>$45–60K start</div></div>
+    <div class="stat"><div class="v num">—</div><div class="k">growth<br>not projected</div></div>
+  </div>
+  <div class="row"><span class="rk">The work</span>
+    <b>Manufacturing associate I/II, production operator, manufacturing specialist, assembly and production technician</b> — Avid Bioservices, TriLink, Dexcom, ResMed, Bristol Myers Squibb, Ajinomoto. This is a <b>plant floor, not a lab</b>: regulated production, execution over discovery.</div>
+  <div class="row"><span class="rk">Lowest entry, highest ceiling</span>
+    Production operators start at <b>$45–60K</b> ($20–25/hr), the lowest entry on this page. But the engineer track above it reaches <b>$145–175K</b> for a senior manufacturing or capital-projects engineer — the highest ceiling of the four bio/chem lanes. The two ends want different degrees: associate roles take AS/BS life science, the engineer track wants ME, ChemE or BME.</div>
+  <div class="row"><span class="rk">Why the middle</span>
+    Production roles are <b>not among the nine occupations the AI indices score</b>, so this rests on law rather than a measured score. Regulated manufacturing carries the same moat as QC — EU GMP requires a Qualified Person, FDA requires final disposition by a qualified human, and the 2026 draft Annex 22 writes human-in-the-loop into AI use explicitly.</div>
+</div>
+
+<div class="g clin">
+  <div class="head"><span class="name"><i style="background:var(--clin)"></i>Clinical + regulatory</span><span class="ai r2">AI RISK 2/3 · MEDIUM</span></div>
+  <p class="degrees"><span>Degrees hired</span> <b>Biology</b> · <b>Life sciences</b> · Chemistry · Nursing · Public health · Pharmacy</p>
+  <div class="gates">Gate: <b>SDSU</b> bio 2.80 · <b>UCSD</b> bio open — also nursing, public health, pharmacy</div>
+  <div class="stats">
+    <div class="stat"><div class="v num">230</div><div class="k">jobs (13%)</div></div>
+    <div class="stat"><div class="v num">$75–105K</div><div class="k">biotech mid<br>$50–70K start</div></div>
+    <div class="stat"><div class="v num">—</div><div class="k">growth<br>not projected</div></div>
+  </div>
+  <div class="row"><span class="rk">The work — the no-lab door</span>
+    <b>Clinical research associate, clinical trial assistant, clinical research coordinator; regulatory affairs associate and specialist</b> — Neurocrine, Bristol Myers Squibb, Vertex, Ionis, Travere, Mirador, AnaptysBio. <b>The only lane here that isn't bench, plant floor or code</b>, and San Diego is a Phase I/II trials hub.</div>
+  <div class="row"><span class="rk">The ladder</span>
+    Coordinator and trial assistant $50–72K → CRA I/II $75–100K → senior CRA $100–130K. Regulatory specialist $70–105K → senior specialist or manager $110–150K. ACRP or SoCRA certification is valued; senior regulatory work wants an MS or RAC credential. No state occupational median is published for either role.</div>
+  <div class="row"><span class="rk">Why the middle</span>
+    These roles are <b>not among the nine scored occupations</b> either, so the case is entirely legal — and it is the strongest moat on the page: CLIA high-complexity labs require human directors and supervisors by rule, FDA device design controls require human sign-offs in the design history file, and clearance evidence chains must be human-signed.</div>
+</div>
+
+<div class="g data">
+  <div class="head"><span class="name"><i style="background:var(--data)"></i>Bio-data</span><span class="ai r3">AI RISK 3/3 · HIGHEST</span></div>
+  <p class="degrees"><span>Degrees hired</span> <b>Bioinformatics</b> · <b>Computational biology</b> · Computer science · Biostatistics · Molecular biology (quantitative)</p>
+  <div class="gates">Gate: <b>UCSD</b> bio-flavor bioinformatics open · <b>SDSU</b> CS/Stats 2.00</div>
+  <div class="stats">
+    <div class="stat"><div class="v num">95</div><div class="k">jobs (5%)</div></div>
+    <div class="stat"><div class="v num">$110–140K</div><div class="k">biotech mid<br>$70–105K start</div></div>
+    <div class="stat"><div class="v num">rising</div><div class="k">growth<br>no BLS row</div></div>
+  </div>
+  <div class="row"><span class="rk">The work</span>
+    <b>Bioinformatics scientist I/II, computational biologist, genomics data scientist, bioinformatics engineer</b> — Illumina, Helix, Mirador, Arcturus, Pfizer's San Diego site. Scientist I/II $110–140K, senior $140–180K, PhD-level lead $200K+. <b>The smallest lane on the page by a wide margin.</b></div>
+  <div class="row"><span class="rk">Entry pay is disputed</span>
+    The $85–105K bachelor's figure comes from postings. Independent survey data puts an entry-level San Diego bioinformatician at <b>$69,955</b>, and Illumina's scientist track wants a master's or PhD — bachelor's entry is mostly research-associate-titled. On the survey reading, engineering entry ($70–95K) <b>matches or beats it</b>. Treat the band as <b>$70–105K, unsettled</b>. There is no state median row for bioinformatics; the nearest San Diego occupation is data scientists at $130,657, a different job.</div>
+  <div class="row"><span class="rk">Why the highest</span>
+    Carries software's exposure profile: <b>top 2–5%</b> on theoretical exposure and <b>top 12%</b> on observed usage — though two of the four published indices have no bioinformatics row and score its parent occupation instead. Plus the measured entry-level squeeze: payroll data shows 22–25-year-olds in the most AI-exposed occupations running ~19% below trend, with software the named case. Anchoring the work inside a wet-lab organisation likely softens it, but no occupation-specific data exists to prove that.</div>
+</div>
+
+<h2>The nine job families underneath</h2>
+<p class="rule">The nine families the six lanes are built from — mutually exclusive, largest
+first. Colour matches its lane in the chart above.</p>
+<div class="tblwrap"><table>
+  <thead><tr><th>Job family</th><th class="n">Postings</th><th class="n">Mid</th><th class="n">Pay</th></tr></thead>
+  <tbody>
+    <tr><td><i class="dot" style="background:var(--eng)"></i>Engineering in biotech</td><td class="n">250–500</td><td class="n">375</td><td class="n">$70K → $175K</td></tr>
+    <tr><td><i class="dot" style="background:var(--research)"></i>Research associate</td><td class="n">250–400</td><td class="n">325</td><td class="n">$54K → $114K</td></tr>
+    <tr><td><i class="dot" style="background:var(--mfg)"></i>Manufacturing</td><td class="n">200–400</td><td class="n">300</td><td class="n">$45K → $175K</td></tr>
+    <tr><td><i class="dot" style="background:var(--lab)"></i>Lab tech / ops</td><td class="n">150–300</td><td class="n">225</td><td class="n">$60K → $100K</td></tr>
+    <tr><td><i class="dot" style="background:var(--lab)"></i>QC / QA</td><td class="n">120–220</td><td class="n">170</td><td class="n">$60K → $160K</td></tr>
+    <tr><td><i class="dot" style="background:var(--clin)"></i>Clinical research</td><td class="n">100–200</td><td class="n">150</td><td class="n">$50K → $130K</td></tr>
+    <tr><td><i class="dot" style="background:var(--eng)"></i>Instrumentation / field svc</td><td class="n">70–140</td><td class="n">105</td><td class="n">$70K → $140K</td></tr>
+    <tr><td><i class="dot" style="background:var(--data)"></i>Bioinformatics</td><td class="n">60–130</td><td class="n">95</td><td class="n">$85K → $180K+</td></tr>
+    <tr><td><i class="dot" style="background:var(--clin)"></i>Regulatory affairs</td><td class="n">50–110</td><td class="n">80</td><td class="n">$70K → $150K</td></tr>
+  </tbody>
+  <tfoot><tr><td>Total</td><td class="n">1,250–2,400</td><td class="n">1,825</td><td class="n">— the 100% cut</td></tr></tfoot>
+</table></div>
+
+<h2>The trade, in one line each</h2>
+<div class="g">
+  <div class="row"><b style="color:var(--eng)">Engineering:</b> a quarter of the market, highest pay, lowest AI risk — EE, ME and bioengineering interchangeable at device employers; UCSD bioengineering screens at 3.2 / 3.4, and most engineering seats sit outside biotech entirely.</div>
+  <div class="row"><b style="color:var(--lab)">Lab bench:</b> biggest bio/chem lane, cheapest way in, execution not discovery — $60K start against a $62.7K state median, so the ladder barely climbs.</div>
+  <div class="row"><b style="color:var(--research)">Research:</b> the discovery seat, same cheap gates — but the posted pay reads high, and leading the work needs grad school for two thirds of graduates.</div>
+  <div class="row"><b style="color:var(--mfg)">Manufacturing:</b> lowest entry on the page ($45K) and the highest bio/chem ceiling ($175K) — but the top of it wants an engineering degree, not a life-science one.</div>
+  <div class="row"><b style="color:var(--clin)">Clinical + regulatory:</b> the only no-lab door, fed by biology degrees, with the strongest legal moat — and no published state wage row.</div>
+  <div class="row"><b style="color:var(--data)">Bio-data:</b> open UCSD door and the best-looking entry pay, except it does not survive checking — and the highest AI risk here.</div>
+</div>
+
+<div class="src">
+  <h3>Sources</h3>
+  <ul>
+    <li><b>Job postings, counts and salary ranges</b> — Indeed, San Diego metro; biotech and electrical/hardware searches, observed Aug 27–28 2026. Counts are point-in-time estimates.</li>
+    <li><b>Occupational medians and growth</b> — California Employment Development Department, Long-Term Occupational Employment Projections, San Diego MSA 2023–2033 (data.ca.gov).</li>
+    <li><b>Employment counts and concentration</b> — US Bureau of Labor Statistics, Occupational Employment and Wage Statistics, San Diego–Carlsbad metro area.</li>
+    <li><b>National growth projections</b> — BLS Occupational Outlook Handbook, 2025–35.</li>
+    <li><b>Salary cross-checks</b> — PayScale, Glassdoor and Salary.com, San Diego, Aug 2026.</li>
+    <li><b>Underemployment and grad-degree share</b> — Federal Reserve Bank of New York, The Labor Market for Recent College Graduates.</li>
+    <li><b>AI exposure</b> — Eloundou et al., "GPTs are GPTs"; Felten et al., AI Occupational Exposure; Anthropic Economic Index; Microsoft Copilot applicability study; Stanford Digital Economy Lab and ADP, "Canaries in the Coal Mine".</li>
+    <li><b>Degree names inside the engineering lane</b> — employer career-site feeds (Workday, Greenhouse, Lever, Phenom, Eightfold, Oracle, iCIMS), 426 San Diego device and diagnostics postings read Sep 2 2026, one row per posting with its degree sentence.</li>
+    <li><b>Admission gates</b> — SDSU and UC San Diego catalogs and transfer-admission pages, verified Aug 27 2026; UCSD Bioengineering screening GPA from the UCSD General Catalog and Transfer Major Preparation page, Sep 2 2026.</li>
+    <li><b>Company status</b> — Novartis media release, completion of the Avidity Biosciences acquisition, Feb 27 2026.</li>
+  </ul>
+</div>
+</div>
+
+</html>
