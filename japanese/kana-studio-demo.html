@@ -1073,9 +1073,9 @@ const opt = (label, on, fn) => el('button', {class: on ? 'on' : '', 'aria-presse
 
 function renderStrip(){
   const box = $('#people'); box.replaceChildren();
-  for (const k of studyKeys()){ const x = names[k]; box.append(el('span', {class:'who' + (x && x.avatarUrl ? '' : ' solo')}, x && x.avatarUrl ? el('img', {src: x.avatarUrl, alt:''}) : null, nameOf(k))); }
+  box.append(el('span', {class:'who solo'}, 'Kana Studio'));
   $('#dot').className = 'dot' + (together && room && connected ? ' on' : '');
-  $('#synctext').textContent = !together ? 'Demo · saved on this phone' : 'Shared · ' + (room && !connected ? 'reconnecting…' : partners().length ? 'live' + (rtt != null ? ' · ' + rtt + ' ms' : '') : 'just you');
+  $('#synctext').textContent = !together ? 'Demo' : 'Shared · ' + (room && !connected ? 'reconnecting…' : partners().length ? 'live' + (rtt != null ? ' · ' + rtt + ' ms' : '') : 'just you');
   // someone else has the page open and this phone is on Solo: one tap puts both on the shared session
   const other = peers.some(p => p.kind === 'viewer' && !p.sameTab), bn = $('#banner');
   bn.hidden = !(other && !together);
